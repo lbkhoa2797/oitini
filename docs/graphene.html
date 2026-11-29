@@ -26,6 +26,7 @@
     --peach-bg:  rgba(150,46,16,.08);
     --peach-border: rgba(150,46,16,.2);
     --mint-border: rgba(94,62,8,.2);
+    --code-bg:   rgba(26,23,20,.06);
     --jk: #1a4f8a;
     --js: #1a5c2e;
     --jn: #7a4800;
@@ -153,10 +154,9 @@
     border-radius: 0 var(--radius) var(--radius) 0;
     padding: 9px 12px;
     color: var(--lavender);
-    white-space: pre-wrap;
-    word-break: break-word;
     font-size: 12.5px;
   }
+  .thought-text + .thought-text { margin-top: 8px; }
 
   /* ── Tool calls / results ── */
   .tools-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -209,11 +209,61 @@
   .final-answer .section-label { color: var(--mint); font-size: 11px; margin-bottom: 10px; }
   .final-answer-text {
     color: var(--mint);
-    white-space: pre-wrap;
-    word-break: break-word;
     line-height: 1.75;
     font-size: 13px;
   }
+
+  /* ── Rendered markdown (thoughts, final answer) ── */
+  .md { overflow-wrap: break-word; }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md p, .md ul, .md ol, .md pre, .md blockquote, .md .table-wrap { margin: 0 0 .75em; }
+  .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 {
+    font-family: var(--sans);
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 1.2em 0 .5em;
+  }
+  .md h1 { font-size: 1.4em; }
+  .md h2 { font-size: 1.22em; padding-bottom: .25em; border-bottom: 1px solid var(--border); }
+  .md h3 { font-size: 1.1em; }
+  .md h4, .md h5, .md h6 { font-size: 1em; }
+  .md strong { font-weight: 600; }
+  .md ul, .md ol { padding-left: 1.6em; }
+  .md li + li { margin-top: .25em; }
+  .md li > p { margin-bottom: .35em; }
+  .md li > ul, .md li > ol { margin: .25em 0 0; }
+  .md code {
+    font-family: var(--mono);
+    font-size: .92em;
+    background: var(--code-bg);
+    padding: .08em .35em;
+    border-radius: 4px;
+  }
+  .md pre {
+    background: var(--code-bg);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .md pre code { background: none; padding: 0; font-size: 11.5px; }
+  .md blockquote {
+    border-left: 3px solid var(--border);
+    padding: 2px 0 2px 12px;
+    color: var(--dim);
+  }
+  .md hr { border: none; border-top: 1px solid var(--border); margin: 1.1em 0; }
+  .md a { color: var(--accent); }
+  .md .table-wrap { overflow-x: auto; }
+  .md table { border-collapse: collapse; font-size: .95em; line-height: 1.5; }
+  .md th, .md td {
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .md th { background: var(--code-bg); font-weight: 600; }
 
   /* ── Footer ── */
   .footer {
@@ -254,7 +304,8 @@
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">I&#x27;ll start by checking what&#x27;s known about graphene (carbon) in the Materials Project and its magnetic classification.</div>
+  <div class="thought-text md"><p>I'll start by checking what's known about graphene (carbon) in the Materials Project and its magnetic classification.</p>
+</div>
 </div>
 
 <div>
@@ -383,7 +434,8 @@
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Carbon is non-magnetic (source: chemistry, no d/f ion; literature corpus silent with 0 papers). Note the MP lowest-hull entry is mp-3347313 in space group C2/m with a 1.38 eV gap — not the P6₃/mmc graphite I&#x27;d expect — so I need to see what layer the carve produces. Graphene is a semimetal, so I&#x27;ll use smeared occupations.</div>
+  <div class="thought-text md"><p>Carbon is non-magnetic (source: chemistry, no d/f ion; literature corpus silent with 0 papers). Note the MP lowest-hull entry is mp-3347313 in space group C2/m with a 1.38 eV gap — not the P6₃/mmc graphite I'd expect — so I need to see what layer the carve produces. Graphene is a semimetal, so I'll use smeared occupations.</p>
+</div>
 </div>
 
 <div>
@@ -786,11 +838,10 @@
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">The carve gave a proper graphene monolayer: P6/mmm (#191), relaxed a = 2.466 Å, PBE functional, 24×24×1 k-grid at production tier, ecutwfc 90 Ry (derived from the C pseudopotential). Band extrema show bands 4 and 5 touching exactly at −4.2407 eV (the Dirac point) with E_F = −4.211 eV — the semimetal case.
-
-**nbnd / manifold reasoning:** nelec = 8, nbnd_scf = 12, num_atomic_wfc = 8. Graphene&#x27;s full valence+low-conduction manifold is the carbon s+p set: 3 σ + 3 σ* + π + π* = **num_wann = 8**, which matches num_atomic_wfc exactly and is the physically correct gauge (C:sp2 + C:pz). I set **nbnd = 16** (&gt; nbnd_scf = 12), giving 8 empty bands of buffer for disentanglement. No exclusions — the lowest NSCF band is already the bottom σ state. Windows: the manifold&#x27;s top band (band 8) reaches 8.76 eV, so **dis_win_max = 10.0 eV** admits ≥ 8 bands at every k with modest slack; **dis_froz_max = 1.5 eV** freezes σ, π and essentially all of π* (band 5 max = 1.77 eV) exactly — the carriers at 10¹² cm⁻² sit within ~0.2 eV of the Dirac point at −4.24 eV, so they are deep inside the frozen window. At most 7 bands fall below 1.5 eV at any k, under num_wann = 8. Since this is a slab parent, SCDM is known to struggle with vacuum states, so I supply explicit sp2+pz projections that sum to 8.
-
-I need the Wannierization and the DFPT phonons; they are independent of each other and both chain off this SCF.</div>
+  <div class="thought-text md"><p>The carve gave a proper graphene monolayer: P6/mmm (#191), relaxed a = 2.466 Å, PBE functional, 24×24×1 k-grid at production tier, ecutwfc 90 Ry (derived from the C pseudopotential). Band extrema show bands 4 and 5 touching exactly at −4.2407 eV (the Dirac point) with E_F = −4.211 eV — the semimetal case.</p>
+<p><strong>nbnd / manifold reasoning:</strong> nelec = 8, nbnd_scf = 12, num_atomic_wfc = 8. Graphene's full valence+low-conduction manifold is the carbon s+p set: 3 σ + 3 σ* + π + π* = <strong>num_wann = 8</strong>, which matches num_atomic_wfc exactly and is the physically correct gauge (C:sp2 + C:pz). I set <strong>nbnd = 16</strong> (&gt; nbnd_scf = 12), giving 8 empty bands of buffer for disentanglement. No exclusions — the lowest NSCF band is already the bottom σ state. Windows: the manifold's top band (band 8) reaches 8.76 eV, so <strong>dis_win_max = 10.0 eV</strong> admits ≥ 8 bands at every k with modest slack; <strong>dis_froz_max = 1.5 eV</strong> freezes σ, π and essentially all of π* (band 5 max = 1.77 eV) exactly — the carriers at 10¹² cm⁻² sit within ~0.2 eV of the Dirac point at −4.24 eV, so they are deep inside the frozen window. At most 7 bands fall below 1.5 eV at any k, under num_wann = 8. Since this is a slab parent, SCDM is known to struggle with vacuum states, so I supply explicit sp2+pz projections that sum to 8.</p>
+<p>I need the Wannierization and the DFPT phonons; they are independent of each other and both chain off this SCF.</p>
+</div>
 </div>
 
 <div>
@@ -1568,7 +1619,8 @@ I need the Wannierization and the DFPT phonons; they are independent of each oth
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">The Wannierization converged (dis_converged and wann_converged true, Ω_I = 12.22, Ω_total = 15.92 Å²) and interpolates the pw.x bands reasonably (max 0.11 meV on-grid, 13 meV rms off-grid), but it carries a real warning: **2 of the 8 WF centres sit up to 2.19 Å out in the vacuum and the centres/spreads break the P6/mmm symmetry by 0.232 Å / 2.48 Å²** — those are the diffuse σ* combinations. Since the carriers at 10¹² cm⁻² live entirely in the π* band within ~0.15 eV of the Dirac point, a pz-only π manifold is the standard and cleaner gauge for graphene transport. I&#x27;ll build that second Wannierization (the NSCF is cached, so only the cheap Wannier step re-runs) and in parallel look up literature mobility values.</div>
+  <div class="thought-text md"><p>The Wannierization converged (dis_converged and wann_converged true, Ω_I = 12.22, Ω_total = 15.92 Å²) and interpolates the pw.x bands reasonably (max 0.11 meV on-grid, 13 meV rms off-grid), but it carries a real warning: <strong>2 of the 8 WF centres sit up to 2.19 Å out in the vacuum and the centres/spreads break the P6/mmm symmetry by 0.232 Å / 2.48 Å²</strong> — those are the diffuse σ* combinations. Since the carriers at 10¹² cm⁻² live entirely in the π* band within ~0.15 eV of the Dirac point, a pz-only π manifold is the standard and cleaner gauge for graphene transport. I'll build that second Wannierization (the NSCF is cached, so only the cheap Wannier step re-runs) and in parallel look up literature mobility values.</p>
+</div>
 </div>
 
 <div>
@@ -2131,13 +2183,11 @@ I need the Wannierization and the DFPT phonons; they are independent of each oth
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Two important findings:
-
-**Wannier comparison** — the pz-only 2-WF model is clearly *worse*: `wannier_warning` says &quot;spread not converged in num_iter=20000 (Omega_total 13.158 A^2); Wannier interpolation misses the pw.x bands by RMS 0.223 eV between the coarse-grid k-points (limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;, interpolation status **fail**, outer_window_slack 0. The 8-WF sp2+pz model (interpolation status **ok**, rms 13 meV, both convergence flags true, slack 1, severity ok) is the better gauge despite its vacuum-centre warning, so I will build the e-ph database on it.
-
-**Literature**: [chunk: 1810-07870v1::c0007] gives graphene&#x27;s intrinsic mobility as 1.67 × 10⁵ cm²V⁻¹s⁻¹ from first-principles and 555 cm²V⁻¹s⁻¹ at 8.53 × 10¹⁴ cm⁻², at 300 K; [chunk: 1810-07870v1::c0011] gives ~1700 cm²V⁻¹s⁻¹ at 1.33 × 10¹⁴ cm⁻²; [chunk: 1810-07870v1::c0008] says LO/TO optical modes dominate scattering in doped graphene while LA dominates at the Dirac point. [chunk: 0908-0749v1::c0009] is an *experimental* Hall-mobility study but states the graphene-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot;. [chunk: 1511-02045v1::c0000] is on-topic methodologically but its abstract quotes no number. The GFET-model [chunk: 2101-01955v1::c0014] and SiC-epitaxial-device [chunk: 0801-2744v1::c0008] hits are off-topic for an intrinsic phonon-limited value.
-
-Phonons are clean: no imaginary modes, min_freq 47.9 cm⁻¹, Γ frequencies (THz) [0.101, 0.101, 0.121, 26.27, 46.45, 46.45] — the 46.4 THz ≈ 1549 cm⁻¹ E₂g mode is graphene&#x27;s G-band. ASR violation 4.05 cm⁻¹, severity &quot;ok&quot;. One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was set aside as sum-rule error, not an instability. Now I combine the 8-WF Wannierization with the phonons; graphene is non-polar and metallic (epsil=false, no Born charges), so the Fröhlich/polar_alpha correction is not applicable and I leave it at the default.</div>
+  <div class="thought-text md"><p>Two important findings:</p>
+<p><strong>Wannier comparison</strong> — the pz-only 2-WF model is clearly <em>worse</em>: <code>wannier_warning</code> says &quot;spread not converged in num_iter=20000 (Omega_total 13.158 A^2); Wannier interpolation misses the pw.x bands by RMS 0.223 eV between the coarse-grid k-points (limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;, interpolation status <strong>fail</strong>, outer_window_slack 0. The 8-WF sp2+pz model (interpolation status <strong>ok</strong>, rms 13 meV, both convergence flags true, slack 1, severity ok) is the better gauge despite its vacuum-centre warning, so I will build the e-ph database on it.</p>
+<p><strong>Literature</strong>: [chunk: 1810-07870v1::c0007] gives graphene's intrinsic mobility as 1.67 × 10⁵ cm²V⁻¹s⁻¹ from first-principles and 555 cm²V⁻¹s⁻¹ at 8.53 × 10¹⁴ cm⁻², at 300 K; [chunk: 1810-07870v1::c0011] gives ~1700 cm²V⁻¹s⁻¹ at 1.33 × 10¹⁴ cm⁻²; [chunk: 1810-07870v1::c0008] says LO/TO optical modes dominate scattering in doped graphene while LA dominates at the Dirac point. [chunk: 0908-0749v1::c0009] is an <em>experimental</em> Hall-mobility study but states the graphene-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot;. [chunk: 1511-02045v1::c0000] is on-topic methodologically but its abstract quotes no number. The GFET-model [chunk: 2101-01955v1::c0014] and SiC-epitaxial-device [chunk: 0801-2744v1::c0008] hits are off-topic for an intrinsic phonon-limited value.</p>
+<p>Phonons are clean: no imaginary modes, min_freq 47.9 cm⁻¹, Γ frequencies (THz) [0.101, 0.101, 0.121, 26.27, 46.45, 46.45] — the 46.4 THz ≈ 1549 cm⁻¹ E₂g mode is graphene's G-band. ASR violation 4.05 cm⁻¹, severity &quot;ok&quot;. One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was set aside as sum-rule error, not an instability. Now I combine the 8-WF Wannierization with the phonons; graphene is non-polar and metallic (epsil=false, no Born charges), so the Fröhlich/polar_alpha correction is not applicable and I leave it at the default.</p>
+</div>
 </div>
 
 <div>
@@ -2402,7 +2452,8 @@ Phonons are clean: no imaginary modes, min_freq 47.9 cm⁻¹, Γ frequencies (TH
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">The e-ph database is built (129.1 MB, system_2d=true, thickness_2d = 3.507 Å from the measured layer geometry). Now the final transport step: graphene is a semimetal, so I pass the sheet density in cm⁻² (the task&#x27;s 10¹² cm⁻²), use the iterative solver, and add the two literature conditions as matched comparison rows.</div>
+  <div class="thought-text md"><p>The e-ph database is built (129.1 MB, system_2d=true, thickness_2d = 3.507 Å from the measured layer geometry). Now the final transport step: graphene is a semimetal, so I pass the sheet density in cm⁻² (the task's 10¹² cm⁻²), use the iterative solver, and add the two literature conditions as matched comparison rows.</p>
+</div>
 </div>
 
 <div>
@@ -3818,79 +3869,115 @@ Phonons are clean: no imaginary modes, min_freq 47.9 cm⁻¹, Γ frequencies (TH
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">## Headline result
-
-**Conditions (all from the task):** T = 300 K, electron carriers, sheet density 1 × 10¹² cm⁻² (perturbo back-derived 1.021 × 10¹² cm⁻², unit **cm⁻²** — the 2D normalisation), iterative Boltzmann (ITA) solver, non-spin-polarised parent (spin_component &quot;none&quot;, no factor-of-two convention applies).
-
-&gt; **Phonon-limited electron mobility of monolayer graphene = 2.04 × 10⁵ cm² V⁻¹ s⁻¹**
-&gt; μ_xx = 204 111 cm²/V/s; μ over the symmetry-equivalent axes (xx, yy in P6/mmm) = **204 074 cm²/V/s**; no symmetry-inequivalent in-plane axis exists (mobility_free_axes = null). Sheet conductivity σ = 0.0334 **1/Ohm** (a sheet conductance, not 1/Ω/m). Seebeck = −0.0315 mV/K. μ = −4.1552 eV, i.e. 0.207 eV above the Dirac point (degenerate doping).
-
-**Qualifiers:** transport_path = **semimetal**; semimetal_note: &quot;the chemical potential was solved from the given carrier density inside the single band above the touching point…the other band&#x27;s thermally excited minority carriers are not included, and the interpolation grid was refined until mu stopped moving&quot;. valence_leakage_fraction = 0.0. anisotropy_severity &quot;ok&quot; (symmetry-forbidden part 0.25 % of the mean diagonal). boltz_kdim = [996, 996, 1], boltz_qdim = [498, 498, 1], 30 636 tetrahedra, 5 336 k-points; boltz_kdim_note: μ moved 0.000 kT between [996,996,1] and [1494,1494,1], so the coarser grid was kept. carrier_density_note: none. wannier_valley is **not available** — valley_check returned status &quot;untestable&quot; (&quot;no band gap in this channel&quot;), so the usual band-interpolation error bar could not be measured for a gapless material.
-
-## The chain that produced it
-
-| Stage | What ran |
-|---|---|
-| Magnetism | `classify_magnetic_order`: **NM**, source **chemistry** (&quot;no d/f ion; MP moment 0.00 muB, ordering NM&quot;). The magnetic-ordering literature corpus returned **0 papers** — it was silent, so canted/helical/incommensurate/ferrimagnetic order could not be excluded on literature grounds; for carbon this is physically moot. MP entry **mp-3347313** (C2/m, bulk). |
-| SCF | `run_dft` monolayer=true, nspin=1, is_metal=true, tier **production**. Carve gave P6/mmm (#191), vc-relaxed a = **2.466 Å**. xc_functional **PBE** (verbatim from the QE XML). ecutwfc **90 Ry**, source &quot;derived from nc-sr-05_pbe_standard_upf qcut (hardest species C, 88.4 Ry rounded up)&quot;. k-grid **[24,24,1]**, source: tier production 0.15 1/Å, vacuum axis forced to 1, in-plane rounded to a multiple of 6 so K lies on the mesh. Metallic, Dirac point at −4.2407 eV, E_F = −4.2113 eV. cache_key `1b8242db7f740e11`. |
-| Wannier | Two manifolds tried. **Chosen: 8 WF (C:sp2 + C:pz), nbnd = 16**, dis_win_max 10.0 eV, dis_froz_max 1.5 eV, gauge_start &quot;projections&quot; (projection_source &quot;user&quot;), nscf_kgrid **[12,12,1]** (source: &quot;the SCF k-grid [24,24,1] halved above 4 (metal)&quot;), kspacing 0.245 1/Å. Ω_I = 12.22, Ω_total = 15.92 Å²; dis_converged and wann_converged **true**; outer_window_slack **1**, severity &quot;ok&quot;; interpolation **ok** (rms 13 meV off-grid). `wannier_warning`: *&quot;2 WF centre(s) sit in the vacuum, up to 2.19 A outside the layer; WF centres/spreads break the crystal symmetry by 0.232 A / 2.481 A^2, so the interpolated bands and couplings can break it too.&quot;* The rejected alternative (pz-only, 2 WF) was far worse — *&quot;spread not converged in num_iter=20000…Wannier interpolation misses the pw.x bands by RMS 0.223 eV…(limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;*, interpolation status **fail**. |
-| Phonons | DFPT on [12,12,1], 19 irreducible q. **has_imaginary_modes = false**, min_freq = **47.9 cm⁻¹**; Γ frequencies (THz) [0.101, 0.101, 0.121, **26.27**, **46.45**, 46.45] — the 46.4 THz doublet is the E₂g G-mode. **asr_violation = 4.05 cm⁻¹, severity &quot;ok&quot;** (ph.x imposes no ASR; qe2pert re-imposes it, here with asr=&quot;all&quot; including the Huang rotational conditions for the slab). One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was **set aside as sum-rule error, not an instability**. No Born charges / ε∞ (epsil off: metal). |
-| e-ph database | `C_2d_epr.h5`, **129.1 MB**, system_2d = true, thickness_2d = **3.507 Å** (source: measured interlayer distance). polar_alpha left at **default** — deliberately: graphene is non-polar and metallic, there are no Born charges and no LO-TO splitting, so the long-range Fröhlich correction has nothing to correct. |
-
-## Comparison with the literature, at matched conditions
-
-**Intrinsic / near-neutrality (the relevant comparison for 10¹² cm⁻²):** the same first-principles Wannier-interpolation approach reports graphene&#x27;s intrinsic mobility as **1.67 × 10⁵ cm² V⁻¹ s⁻¹** [chunk: 1810-07870v1::c0007]. Our 2.04 × 10⁵ cm² V⁻¹ s⁻¹ is **22 % higher** — excellent agreement for independent e-ph implementations, and the sign is expected: we solved the full iterative BTE (ITA), which always exceeds RTA, and we are at a finite but very low density where graphene&#x27;s mobility is still near its peak. Experiment is consistent in order of magnitude: a Hall-mobility study states the graphene-acoustic-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot; [chunk: 0908-0749v1::c0009].
-
-**The two high-density reference rows did not land where I asked, and I will not present them as matched.** I requested 1.33 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0011] and 8.53 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0007]; perturbo&#x27;s chemical potential saturated at the top of the derived energy window (μ = −3.8272 eV = boltz_emax) and **both rows came back at the same achieved density, 1.72 × 10¹³ cm⁻², giving μ_e = 8 057 cm²/V/s (μ_yy = 8 091)**. So the comparison at those densities failed; what the rows do confirm is the *trend* the papers report — mobility falls steeply away from the Dirac point [chunk: 1810-07870v1::c0007] — our 8 057 cm²/V/s at 1.7 × 10¹³ cm⁻² sitting sensibly above their ~1 700 cm²/V/s at an ~8× higher density [chunk: 1810-07870v1::c0011].
-
-**Explaining the discrepancies.**
-1. *Measured vs phonon-limited.* Our number includes only electron–phonon scattering. Any measured mobility also contains charged-impurity, short-range, grain-boundary and **substrate surface-polar-phonon** scattering — the last is explicitly identified as the dominant 300 K mechanism in supported monolayer graphene [chunk: 0908-0749v1::c0001]. The computed 2.04 × 10⁵ cm²/V/s is therefore an **upper bound** on any experiment, and device data such as the ~5 000 cm²/V/s on SiC [chunk: 0801-2744v1::c0008] are not a contradiction (that hit is a device study and off-topic as an intrinsic reference).
-2. *Solver.* ITA &gt; RTA by construction; a literature RTA value will sit below ours.
-3. *Coarse e-ph grid.* The matrix elements were built on a 12×12×1 q-grid and Wannier-interpolated onto 996×996×1 / 498×498×1. Graphene&#x27;s small Fermi surface at 10¹² cm⁻² (k_F ≈ 0.018 1/Å) is sampled by only ~6 points per pocket radius at the first rung; the μ-convergence ladder confirmed the chemical potential is stable, but it is a finiteness/μ test, not a full convergence test of the scattering integral.
-4. *The flexural (ZA) branch.* In suspended graphene the ZA mode is the delicate part of the phonon-limited mobility, and our DFPT gave a small negative ZA frequency near Γ (−5.28 cm⁻¹, set aside as ASR error, with asr=&quot;all&quot; applied downstream). Residual error there propagates directly into the low-density mobility.
-5. *Gauge quality.* The chosen Wannierization carries the vacuum-centre/symmetry-breaking warning quoted above, so the interpolated bands and couplings may slightly break the hexagonal symmetry; the measured 0.25 % symmetry-forbidden part of the conductivity tensor is small and consistent with that being a minor effect, but it is a real caveat and, with no band gap, no valley_check error bar could be measured.
-6. *Physics not in the model:* PBE Fermi velocity (semilocal DFT underestimates it by ~15–20 % versus GW, which lowers mobility relative to a GW-corrected calculation), no electron–electron scattering, no dynamical screening of the e-ph vertex, and the minority (hole) band excluded by the semimetal path — at 10¹² cm⁻² and 300 K thermally excited holes are not negligible in a real sample. Note also that scattering at this doping is dominated by LO/TO optical modes once doped, with LA dominant at the Dirac point [chunk: 1810-07870v1::c0008], so the answer is sensitive to exactly where μ sits.
-
-Other conditions are a cheap re-run from the existing `C_2d_epr.h5` — hole transport, a temperature sweep, an RTA comparison, or a density series (a properly matched 10¹⁴ cm⁻² row would need a widened transport energy window) — each is one additional perturbo call.</div>
+  <div class="thought-text md"><h2>Headline result</h2>
+<p><strong>Conditions (all from the task):</strong> T = 300 K, electron carriers, sheet density 1 × 10¹² cm⁻² (perturbo back-derived 1.021 × 10¹² cm⁻², unit <strong>cm⁻²</strong> — the 2D normalisation), iterative Boltzmann (ITA) solver, non-spin-polarised parent (spin_component &quot;none&quot;, no factor-of-two convention applies).</p>
+<blockquote>
+<p><strong>Phonon-limited electron mobility of monolayer graphene = 2.04 × 10⁵ cm² V⁻¹ s⁻¹</strong><br />
+μ_xx = 204 111 cm²/V/s; μ over the symmetry-equivalent axes (xx, yy in P6/mmm) = <strong>204 074 cm²/V/s</strong>; no symmetry-inequivalent in-plane axis exists (mobility_free_axes = null). Sheet conductivity σ = 0.0334 <strong>1/Ohm</strong> (a sheet conductance, not 1/Ω/m). Seebeck = −0.0315 mV/K. μ = −4.1552 eV, i.e. 0.207 eV above the Dirac point (degenerate doping).</p>
+</blockquote>
+<p><strong>Qualifiers:</strong> transport_path = <strong>semimetal</strong>; semimetal_note: &quot;the chemical potential was solved from the given carrier density inside the single band above the touching point…the other band's thermally excited minority carriers are not included, and the interpolation grid was refined until mu stopped moving&quot;. valence_leakage_fraction = 0.0. anisotropy_severity &quot;ok&quot; (symmetry-forbidden part 0.25 % of the mean diagonal). boltz_kdim = [996, 996, 1], boltz_qdim = [498, 498, 1], 30 636 tetrahedra, 5 336 k-points; boltz_kdim_note: μ moved 0.000 kT between [996,996,1] and [1494,1494,1], so the coarser grid was kept. carrier_density_note: none. wannier_valley is <strong>not available</strong> — valley_check returned status &quot;untestable&quot; (&quot;no band gap in this channel&quot;), so the usual band-interpolation error bar could not be measured for a gapless material.</p>
+<h2>The chain that produced it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What ran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnetism</td>
+<td><code>classify_magnetic_order</code>: <strong>NM</strong>, source <strong>chemistry</strong> (&quot;no d/f ion; MP moment 0.00 muB, ordering NM&quot;). The magnetic-ordering literature corpus returned <strong>0 papers</strong> — it was silent, so canted/helical/incommensurate/ferrimagnetic order could not be excluded on literature grounds; for carbon this is physically moot. MP entry <strong>mp-3347313</strong> (C2/m, bulk).</td>
+</tr>
+<tr>
+<td>SCF</td>
+<td><code>run_dft</code> monolayer=true, nspin=1, is_metal=true, tier <strong>production</strong>. Carve gave P6/mmm (#191), vc-relaxed a = <strong>2.466 Å</strong>. xc_functional <strong>PBE</strong> (verbatim from the QE XML). ecutwfc <strong>90 Ry</strong>, source &quot;derived from nc-sr-05_pbe_standard_upf qcut (hardest species C, 88.4 Ry rounded up)&quot;. k-grid <strong>[24,24,1]</strong>, source: tier production 0.15 1/Å, vacuum axis forced to 1, in-plane rounded to a multiple of 6 so K lies on the mesh. Metallic, Dirac point at −4.2407 eV, E_F = −4.2113 eV. cache_key <code>1b8242db7f740e11</code>.</td>
+</tr>
+<tr>
+<td>Wannier</td>
+<td>Two manifolds tried. <strong>Chosen: 8 WF (C:sp2 + C:pz), nbnd = 16</strong>, dis_win_max 10.0 eV, dis_froz_max 1.5 eV, gauge_start &quot;projections&quot; (projection_source &quot;user&quot;), nscf_kgrid <strong>[12,12,1]</strong> (source: &quot;the SCF k-grid [24,24,1] halved above 4 (metal)&quot;), kspacing 0.245 1/Å. Ω_I = 12.22, Ω_total = 15.92 Å²; dis_converged and wann_converged <strong>true</strong>; outer_window_slack <strong>1</strong>, severity &quot;ok&quot;; interpolation <strong>ok</strong> (rms 13 meV off-grid). <code>wannier_warning</code>: <em>&quot;2 WF centre(s) sit in the vacuum, up to 2.19 A outside the layer; WF centres/spreads break the crystal symmetry by 0.232 A / 2.481 A^2, so the interpolated bands and couplings can break it too.&quot;</em> The rejected alternative (pz-only, 2 WF) was far worse — <em>&quot;spread not converged in num_iter=20000…Wannier interpolation misses the pw.x bands by RMS 0.223 eV…(limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;</em>, interpolation status <strong>fail</strong>.</td>
+</tr>
+<tr>
+<td>Phonons</td>
+<td>DFPT on [12,12,1], 19 irreducible q. <strong>has_imaginary_modes = false</strong>, min_freq = <strong>47.9 cm⁻¹</strong>; Γ frequencies (THz) [0.101, 0.101, 0.121, <strong>26.27</strong>, <strong>46.45</strong>, 46.45] — the 46.4 THz doublet is the E₂g G-mode. <strong>asr_violation = 4.05 cm⁻¹, severity &quot;ok&quot;</strong> (ph.x imposes no ASR; qe2pert re-imposes it, here with asr=&quot;all&quot; including the Huang rotational conditions for the slab). One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was <strong>set aside as sum-rule error, not an instability</strong>. No Born charges / ε∞ (epsil off: metal).</td>
+</tr>
+<tr>
+<td>e-ph database</td>
+<td><code>C_2d_epr.h5</code>, <strong>129.1 MB</strong>, system_2d = true, thickness_2d = <strong>3.507 Å</strong> (source: measured interlayer distance). polar_alpha left at <strong>default</strong> — deliberately: graphene is non-polar and metallic, there are no Born charges and no LO-TO splitting, so the long-range Fröhlich correction has nothing to correct.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Comparison with the literature, at matched conditions</h2>
+<p><strong>Intrinsic / near-neutrality (the relevant comparison for 10¹² cm⁻²):</strong> the same first-principles Wannier-interpolation approach reports graphene's intrinsic mobility as <strong>1.67 × 10⁵ cm² V⁻¹ s⁻¹</strong> [chunk: 1810-07870v1::c0007]. Our 2.04 × 10⁵ cm² V⁻¹ s⁻¹ is <strong>22 % higher</strong> — excellent agreement for independent e-ph implementations, and the sign is expected: we solved the full iterative BTE (ITA), which always exceeds RTA, and we are at a finite but very low density where graphene's mobility is still near its peak. Experiment is consistent in order of magnitude: a Hall-mobility study states the graphene-acoustic-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot; [chunk: 0908-0749v1::c0009].</p>
+<p><strong>The two high-density reference rows did not land where I asked, and I will not present them as matched.</strong> I requested 1.33 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0011] and 8.53 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0007]; perturbo's chemical potential saturated at the top of the derived energy window (μ = −3.8272 eV = boltz_emax) and <strong>both rows came back at the same achieved density, 1.72 × 10¹³ cm⁻², giving μ_e = 8 057 cm²/V/s (μ_yy = 8 091)</strong>. So the comparison at those densities failed; what the rows do confirm is the <em>trend</em> the papers report — mobility falls steeply away from the Dirac point [chunk: 1810-07870v1::c0007] — our 8 057 cm²/V/s at 1.7 × 10¹³ cm⁻² sitting sensibly above their ~1 700 cm²/V/s at an ~8× higher density [chunk: 1810-07870v1::c0011].</p>
+<p><strong>Explaining the discrepancies.</strong></p>
+<ol>
+<li><em>Measured vs phonon-limited.</em> Our number includes only electron–phonon scattering. Any measured mobility also contains charged-impurity, short-range, grain-boundary and <strong>substrate surface-polar-phonon</strong> scattering — the last is explicitly identified as the dominant 300 K mechanism in supported monolayer graphene [chunk: 0908-0749v1::c0001]. The computed 2.04 × 10⁵ cm²/V/s is therefore an <strong>upper bound</strong> on any experiment, and device data such as the ~5 000 cm²/V/s on SiC [chunk: 0801-2744v1::c0008] are not a contradiction (that hit is a device study and off-topic as an intrinsic reference).</li>
+<li><em>Solver.</em> ITA &gt; RTA by construction; a literature RTA value will sit below ours.</li>
+<li><em>Coarse e-ph grid.</em> The matrix elements were built on a 12×12×1 q-grid and Wannier-interpolated onto 996×996×1 / 498×498×1. Graphene's small Fermi surface at 10¹² cm⁻² (k_F ≈ 0.018 1/Å) is sampled by only ~6 points per pocket radius at the first rung; the μ-convergence ladder confirmed the chemical potential is stable, but it is a finiteness/μ test, not a full convergence test of the scattering integral.</li>
+<li><em>The flexural (ZA) branch.</em> In suspended graphene the ZA mode is the delicate part of the phonon-limited mobility, and our DFPT gave a small negative ZA frequency near Γ (−5.28 cm⁻¹, set aside as ASR error, with asr=&quot;all&quot; applied downstream). Residual error there propagates directly into the low-density mobility.</li>
+<li><em>Gauge quality.</em> The chosen Wannierization carries the vacuum-centre/symmetry-breaking warning quoted above, so the interpolated bands and couplings may slightly break the hexagonal symmetry; the measured 0.25 % symmetry-forbidden part of the conductivity tensor is small and consistent with that being a minor effect, but it is a real caveat and, with no band gap, no valley_check error bar could be measured.</li>
+<li><em>Physics not in the model:</em> PBE Fermi velocity (semilocal DFT underestimates it by ~15–20 % versus GW, which lowers mobility relative to a GW-corrected calculation), no electron–electron scattering, no dynamical screening of the e-ph vertex, and the minority (hole) band excluded by the semimetal path — at 10¹² cm⁻² and 300 K thermally excited holes are not negligible in a real sample. Note also that scattering at this doping is dominated by LO/TO optical modes once doped, with LA dominant at the Dirac point [chunk: 1810-07870v1::c0008], so the answer is sensitive to exactly where μ sits.</li>
+</ol>
+<p>Other conditions are a cheap re-run from the existing <code>C_2d_epr.h5</code> — hole transport, a temperature sweep, an RTA comparison, or a density series (a properly matched 10¹⁴ cm⁻² row would need a widened transport energy window) — each is one additional perturbo call.</p>
+</div>
 </div></div>
 </div>
 
 <div class="final-answer">
   <div class="section-label">✅ Final Answer &nbsp;<span style="font-weight:400;color:var(--dim)">(end_turn)</span></div>
-  <div class="final-answer-text">## Headline result
-
-**Conditions (all from the task):** T = 300 K, electron carriers, sheet density 1 × 10¹² cm⁻² (perturbo back-derived 1.021 × 10¹² cm⁻², unit **cm⁻²** — the 2D normalisation), iterative Boltzmann (ITA) solver, non-spin-polarised parent (spin_component &quot;none&quot;, no factor-of-two convention applies).
-
-&gt; **Phonon-limited electron mobility of monolayer graphene = 2.04 × 10⁵ cm² V⁻¹ s⁻¹**
-&gt; μ_xx = 204 111 cm²/V/s; μ over the symmetry-equivalent axes (xx, yy in P6/mmm) = **204 074 cm²/V/s**; no symmetry-inequivalent in-plane axis exists (mobility_free_axes = null). Sheet conductivity σ = 0.0334 **1/Ohm** (a sheet conductance, not 1/Ω/m). Seebeck = −0.0315 mV/K. μ = −4.1552 eV, i.e. 0.207 eV above the Dirac point (degenerate doping).
-
-**Qualifiers:** transport_path = **semimetal**; semimetal_note: &quot;the chemical potential was solved from the given carrier density inside the single band above the touching point…the other band&#x27;s thermally excited minority carriers are not included, and the interpolation grid was refined until mu stopped moving&quot;. valence_leakage_fraction = 0.0. anisotropy_severity &quot;ok&quot; (symmetry-forbidden part 0.25 % of the mean diagonal). boltz_kdim = [996, 996, 1], boltz_qdim = [498, 498, 1], 30 636 tetrahedra, 5 336 k-points; boltz_kdim_note: μ moved 0.000 kT between [996,996,1] and [1494,1494,1], so the coarser grid was kept. carrier_density_note: none. wannier_valley is **not available** — valley_check returned status &quot;untestable&quot; (&quot;no band gap in this channel&quot;), so the usual band-interpolation error bar could not be measured for a gapless material.
-
-## The chain that produced it
-
-| Stage | What ran |
-|---|---|
-| Magnetism | `classify_magnetic_order`: **NM**, source **chemistry** (&quot;no d/f ion; MP moment 0.00 muB, ordering NM&quot;). The magnetic-ordering literature corpus returned **0 papers** — it was silent, so canted/helical/incommensurate/ferrimagnetic order could not be excluded on literature grounds; for carbon this is physically moot. MP entry **mp-3347313** (C2/m, bulk). |
-| SCF | `run_dft` monolayer=true, nspin=1, is_metal=true, tier **production**. Carve gave P6/mmm (#191), vc-relaxed a = **2.466 Å**. xc_functional **PBE** (verbatim from the QE XML). ecutwfc **90 Ry**, source &quot;derived from nc-sr-05_pbe_standard_upf qcut (hardest species C, 88.4 Ry rounded up)&quot;. k-grid **[24,24,1]**, source: tier production 0.15 1/Å, vacuum axis forced to 1, in-plane rounded to a multiple of 6 so K lies on the mesh. Metallic, Dirac point at −4.2407 eV, E_F = −4.2113 eV. cache_key `1b8242db7f740e11`. |
-| Wannier | Two manifolds tried. **Chosen: 8 WF (C:sp2 + C:pz), nbnd = 16**, dis_win_max 10.0 eV, dis_froz_max 1.5 eV, gauge_start &quot;projections&quot; (projection_source &quot;user&quot;), nscf_kgrid **[12,12,1]** (source: &quot;the SCF k-grid [24,24,1] halved above 4 (metal)&quot;), kspacing 0.245 1/Å. Ω_I = 12.22, Ω_total = 15.92 Å²; dis_converged and wann_converged **true**; outer_window_slack **1**, severity &quot;ok&quot;; interpolation **ok** (rms 13 meV off-grid). `wannier_warning`: *&quot;2 WF centre(s) sit in the vacuum, up to 2.19 A outside the layer; WF centres/spreads break the crystal symmetry by 0.232 A / 2.481 A^2, so the interpolated bands and couplings can break it too.&quot;* The rejected alternative (pz-only, 2 WF) was far worse — *&quot;spread not converged in num_iter=20000…Wannier interpolation misses the pw.x bands by RMS 0.223 eV…(limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;*, interpolation status **fail**. |
-| Phonons | DFPT on [12,12,1], 19 irreducible q. **has_imaginary_modes = false**, min_freq = **47.9 cm⁻¹**; Γ frequencies (THz) [0.101, 0.101, 0.121, **26.27**, **46.45**, 46.45] — the 46.4 THz doublet is the E₂g G-mode. **asr_violation = 4.05 cm⁻¹, severity &quot;ok&quot;** (ph.x imposes no ASR; qe2pert re-imposes it, here with asr=&quot;all&quot; including the Huang rotational conditions for the slab). One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was **set aside as sum-rule error, not an instability**. No Born charges / ε∞ (epsil off: metal). |
-| e-ph database | `C_2d_epr.h5`, **129.1 MB**, system_2d = true, thickness_2d = **3.507 Å** (source: measured interlayer distance). polar_alpha left at **default** — deliberately: graphene is non-polar and metallic, there are no Born charges and no LO-TO splitting, so the long-range Fröhlich correction has nothing to correct. |
-
-## Comparison with the literature, at matched conditions
-
-**Intrinsic / near-neutrality (the relevant comparison for 10¹² cm⁻²):** the same first-principles Wannier-interpolation approach reports graphene&#x27;s intrinsic mobility as **1.67 × 10⁵ cm² V⁻¹ s⁻¹** [chunk: 1810-07870v1::c0007]. Our 2.04 × 10⁵ cm² V⁻¹ s⁻¹ is **22 % higher** — excellent agreement for independent e-ph implementations, and the sign is expected: we solved the full iterative BTE (ITA), which always exceeds RTA, and we are at a finite but very low density where graphene&#x27;s mobility is still near its peak. Experiment is consistent in order of magnitude: a Hall-mobility study states the graphene-acoustic-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot; [chunk: 0908-0749v1::c0009].
-
-**The two high-density reference rows did not land where I asked, and I will not present them as matched.** I requested 1.33 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0011] and 8.53 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0007]; perturbo&#x27;s chemical potential saturated at the top of the derived energy window (μ = −3.8272 eV = boltz_emax) and **both rows came back at the same achieved density, 1.72 × 10¹³ cm⁻², giving μ_e = 8 057 cm²/V/s (μ_yy = 8 091)**. So the comparison at those densities failed; what the rows do confirm is the *trend* the papers report — mobility falls steeply away from the Dirac point [chunk: 1810-07870v1::c0007] — our 8 057 cm²/V/s at 1.7 × 10¹³ cm⁻² sitting sensibly above their ~1 700 cm²/V/s at an ~8× higher density [chunk: 1810-07870v1::c0011].
-
-**Explaining the discrepancies.**
-1. *Measured vs phonon-limited.* Our number includes only electron–phonon scattering. Any measured mobility also contains charged-impurity, short-range, grain-boundary and **substrate surface-polar-phonon** scattering — the last is explicitly identified as the dominant 300 K mechanism in supported monolayer graphene [chunk: 0908-0749v1::c0001]. The computed 2.04 × 10⁵ cm²/V/s is therefore an **upper bound** on any experiment, and device data such as the ~5 000 cm²/V/s on SiC [chunk: 0801-2744v1::c0008] are not a contradiction (that hit is a device study and off-topic as an intrinsic reference).
-2. *Solver.* ITA &gt; RTA by construction; a literature RTA value will sit below ours.
-3. *Coarse e-ph grid.* The matrix elements were built on a 12×12×1 q-grid and Wannier-interpolated onto 996×996×1 / 498×498×1. Graphene&#x27;s small Fermi surface at 10¹² cm⁻² (k_F ≈ 0.018 1/Å) is sampled by only ~6 points per pocket radius at the first rung; the μ-convergence ladder confirmed the chemical potential is stable, but it is a finiteness/μ test, not a full convergence test of the scattering integral.
-4. *The flexural (ZA) branch.* In suspended graphene the ZA mode is the delicate part of the phonon-limited mobility, and our DFPT gave a small negative ZA frequency near Γ (−5.28 cm⁻¹, set aside as ASR error, with asr=&quot;all&quot; applied downstream). Residual error there propagates directly into the low-density mobility.
-5. *Gauge quality.* The chosen Wannierization carries the vacuum-centre/symmetry-breaking warning quoted above, so the interpolated bands and couplings may slightly break the hexagonal symmetry; the measured 0.25 % symmetry-forbidden part of the conductivity tensor is small and consistent with that being a minor effect, but it is a real caveat and, with no band gap, no valley_check error bar could be measured.
-6. *Physics not in the model:* PBE Fermi velocity (semilocal DFT underestimates it by ~15–20 % versus GW, which lowers mobility relative to a GW-corrected calculation), no electron–electron scattering, no dynamical screening of the e-ph vertex, and the minority (hole) band excluded by the semimetal path — at 10¹² cm⁻² and 300 K thermally excited holes are not negligible in a real sample. Note also that scattering at this doping is dominated by LO/TO optical modes once doped, with LA dominant at the Dirac point [chunk: 1810-07870v1::c0008], so the answer is sensitive to exactly where μ sits.
-
-Other conditions are a cheap re-run from the existing `C_2d_epr.h5` — hole transport, a temperature sweep, an RTA comparison, or a density series (a properly matched 10¹⁴ cm⁻² row would need a widened transport energy window) — each is one additional perturbo call.</div>
+  <div class="final-answer-text md"><h2>Headline result</h2>
+<p><strong>Conditions (all from the task):</strong> T = 300 K, electron carriers, sheet density 1 × 10¹² cm⁻² (perturbo back-derived 1.021 × 10¹² cm⁻², unit <strong>cm⁻²</strong> — the 2D normalisation), iterative Boltzmann (ITA) solver, non-spin-polarised parent (spin_component &quot;none&quot;, no factor-of-two convention applies).</p>
+<blockquote>
+<p><strong>Phonon-limited electron mobility of monolayer graphene = 2.04 × 10⁵ cm² V⁻¹ s⁻¹</strong><br />
+μ_xx = 204 111 cm²/V/s; μ over the symmetry-equivalent axes (xx, yy in P6/mmm) = <strong>204 074 cm²/V/s</strong>; no symmetry-inequivalent in-plane axis exists (mobility_free_axes = null). Sheet conductivity σ = 0.0334 <strong>1/Ohm</strong> (a sheet conductance, not 1/Ω/m). Seebeck = −0.0315 mV/K. μ = −4.1552 eV, i.e. 0.207 eV above the Dirac point (degenerate doping).</p>
+</blockquote>
+<p><strong>Qualifiers:</strong> transport_path = <strong>semimetal</strong>; semimetal_note: &quot;the chemical potential was solved from the given carrier density inside the single band above the touching point…the other band's thermally excited minority carriers are not included, and the interpolation grid was refined until mu stopped moving&quot;. valence_leakage_fraction = 0.0. anisotropy_severity &quot;ok&quot; (symmetry-forbidden part 0.25 % of the mean diagonal). boltz_kdim = [996, 996, 1], boltz_qdim = [498, 498, 1], 30 636 tetrahedra, 5 336 k-points; boltz_kdim_note: μ moved 0.000 kT between [996,996,1] and [1494,1494,1], so the coarser grid was kept. carrier_density_note: none. wannier_valley is <strong>not available</strong> — valley_check returned status &quot;untestable&quot; (&quot;no band gap in this channel&quot;), so the usual band-interpolation error bar could not be measured for a gapless material.</p>
+<h2>The chain that produced it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What ran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnetism</td>
+<td><code>classify_magnetic_order</code>: <strong>NM</strong>, source <strong>chemistry</strong> (&quot;no d/f ion; MP moment 0.00 muB, ordering NM&quot;). The magnetic-ordering literature corpus returned <strong>0 papers</strong> — it was silent, so canted/helical/incommensurate/ferrimagnetic order could not be excluded on literature grounds; for carbon this is physically moot. MP entry <strong>mp-3347313</strong> (C2/m, bulk).</td>
+</tr>
+<tr>
+<td>SCF</td>
+<td><code>run_dft</code> monolayer=true, nspin=1, is_metal=true, tier <strong>production</strong>. Carve gave P6/mmm (#191), vc-relaxed a = <strong>2.466 Å</strong>. xc_functional <strong>PBE</strong> (verbatim from the QE XML). ecutwfc <strong>90 Ry</strong>, source &quot;derived from nc-sr-05_pbe_standard_upf qcut (hardest species C, 88.4 Ry rounded up)&quot;. k-grid <strong>[24,24,1]</strong>, source: tier production 0.15 1/Å, vacuum axis forced to 1, in-plane rounded to a multiple of 6 so K lies on the mesh. Metallic, Dirac point at −4.2407 eV, E_F = −4.2113 eV. cache_key <code>1b8242db7f740e11</code>.</td>
+</tr>
+<tr>
+<td>Wannier</td>
+<td>Two manifolds tried. <strong>Chosen: 8 WF (C:sp2 + C:pz), nbnd = 16</strong>, dis_win_max 10.0 eV, dis_froz_max 1.5 eV, gauge_start &quot;projections&quot; (projection_source &quot;user&quot;), nscf_kgrid <strong>[12,12,1]</strong> (source: &quot;the SCF k-grid [24,24,1] halved above 4 (metal)&quot;), kspacing 0.245 1/Å. Ω_I = 12.22, Ω_total = 15.92 Å²; dis_converged and wann_converged <strong>true</strong>; outer_window_slack <strong>1</strong>, severity &quot;ok&quot;; interpolation <strong>ok</strong> (rms 13 meV off-grid). <code>wannier_warning</code>: <em>&quot;2 WF centre(s) sit in the vacuum, up to 2.19 A outside the layer; WF centres/spreads break the crystal symmetry by 0.232 A / 2.481 A^2, so the interpolated bands and couplings can break it too.&quot;</em> The rejected alternative (pz-only, 2 WF) was far worse — <em>&quot;spread not converged in num_iter=20000…Wannier interpolation misses the pw.x bands by RMS 0.223 eV…(limit 0.05 eV); WF centres/spreads break the crystal symmetry by 0.714 A / 3.280 A^2&quot;</em>, interpolation status <strong>fail</strong>.</td>
+</tr>
+<tr>
+<td>Phonons</td>
+<td>DFPT on [12,12,1], 19 irreducible q. <strong>has_imaginary_modes = false</strong>, min_freq = <strong>47.9 cm⁻¹</strong>; Γ frequencies (THz) [0.101, 0.101, 0.121, <strong>26.27</strong>, <strong>46.45</strong>, 46.45] — the 46.4 THz doublet is the E₂g G-mode. <strong>asr_violation = 4.05 cm⁻¹, severity &quot;ok&quot;</strong> (ph.x imposes no ASR; qe2pert re-imposes it, here with asr=&quot;all&quot; including the Huang rotational conditions for the slab). One flexural ZA mode at the q nearest Γ came out at −5.28 cm⁻¹ and was <strong>set aside as sum-rule error, not an instability</strong>. No Born charges / ε∞ (epsil off: metal).</td>
+</tr>
+<tr>
+<td>e-ph database</td>
+<td><code>C_2d_epr.h5</code>, <strong>129.1 MB</strong>, system_2d = true, thickness_2d = <strong>3.507 Å</strong> (source: measured interlayer distance). polar_alpha left at <strong>default</strong> — deliberately: graphene is non-polar and metallic, there are no Born charges and no LO-TO splitting, so the long-range Fröhlich correction has nothing to correct.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Comparison with the literature, at matched conditions</h2>
+<p><strong>Intrinsic / near-neutrality (the relevant comparison for 10¹² cm⁻²):</strong> the same first-principles Wannier-interpolation approach reports graphene's intrinsic mobility as <strong>1.67 × 10⁵ cm² V⁻¹ s⁻¹</strong> [chunk: 1810-07870v1::c0007]. Our 2.04 × 10⁵ cm² V⁻¹ s⁻¹ is <strong>22 % higher</strong> — excellent agreement for independent e-ph implementations, and the sign is expected: we solved the full iterative BTE (ITA), which always exceeds RTA, and we are at a finite but very low density where graphene's mobility is still near its peak. Experiment is consistent in order of magnitude: a Hall-mobility study states the graphene-acoustic-phonon-limited mobility is &quot;of the order of 10⁵ cm²/V-s&quot; [chunk: 0908-0749v1::c0009].</p>
+<p><strong>The two high-density reference rows did not land where I asked, and I will not present them as matched.</strong> I requested 1.33 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0011] and 8.53 × 10¹⁴ cm⁻² [chunk: 1810-07870v1::c0007]; perturbo's chemical potential saturated at the top of the derived energy window (μ = −3.8272 eV = boltz_emax) and <strong>both rows came back at the same achieved density, 1.72 × 10¹³ cm⁻², giving μ_e = 8 057 cm²/V/s (μ_yy = 8 091)</strong>. So the comparison at those densities failed; what the rows do confirm is the <em>trend</em> the papers report — mobility falls steeply away from the Dirac point [chunk: 1810-07870v1::c0007] — our 8 057 cm²/V/s at 1.7 × 10¹³ cm⁻² sitting sensibly above their ~1 700 cm²/V/s at an ~8× higher density [chunk: 1810-07870v1::c0011].</p>
+<p><strong>Explaining the discrepancies.</strong></p>
+<ol>
+<li><em>Measured vs phonon-limited.</em> Our number includes only electron–phonon scattering. Any measured mobility also contains charged-impurity, short-range, grain-boundary and <strong>substrate surface-polar-phonon</strong> scattering — the last is explicitly identified as the dominant 300 K mechanism in supported monolayer graphene [chunk: 0908-0749v1::c0001]. The computed 2.04 × 10⁵ cm²/V/s is therefore an <strong>upper bound</strong> on any experiment, and device data such as the ~5 000 cm²/V/s on SiC [chunk: 0801-2744v1::c0008] are not a contradiction (that hit is a device study and off-topic as an intrinsic reference).</li>
+<li><em>Solver.</em> ITA &gt; RTA by construction; a literature RTA value will sit below ours.</li>
+<li><em>Coarse e-ph grid.</em> The matrix elements were built on a 12×12×1 q-grid and Wannier-interpolated onto 996×996×1 / 498×498×1. Graphene's small Fermi surface at 10¹² cm⁻² (k_F ≈ 0.018 1/Å) is sampled by only ~6 points per pocket radius at the first rung; the μ-convergence ladder confirmed the chemical potential is stable, but it is a finiteness/μ test, not a full convergence test of the scattering integral.</li>
+<li><em>The flexural (ZA) branch.</em> In suspended graphene the ZA mode is the delicate part of the phonon-limited mobility, and our DFPT gave a small negative ZA frequency near Γ (−5.28 cm⁻¹, set aside as ASR error, with asr=&quot;all&quot; applied downstream). Residual error there propagates directly into the low-density mobility.</li>
+<li><em>Gauge quality.</em> The chosen Wannierization carries the vacuum-centre/symmetry-breaking warning quoted above, so the interpolated bands and couplings may slightly break the hexagonal symmetry; the measured 0.25 % symmetry-forbidden part of the conductivity tensor is small and consistent with that being a minor effect, but it is a real caveat and, with no band gap, no valley_check error bar could be measured.</li>
+<li><em>Physics not in the model:</em> PBE Fermi velocity (semilocal DFT underestimates it by ~15–20 % versus GW, which lowers mobility relative to a GW-corrected calculation), no electron–electron scattering, no dynamical screening of the e-ph vertex, and the minority (hole) band excluded by the semimetal path — at 10¹² cm⁻² and 300 K thermally excited holes are not negligible in a real sample. Note also that scattering at this doping is dominated by LO/TO optical modes once doped, with LA dominant at the Dirac point [chunk: 1810-07870v1::c0008], so the answer is sensitive to exactly where μ sits.</li>
+</ol>
+<p>Other conditions are a cheap re-run from the existing <code>C_2d_epr.h5</code> — hole transport, a temperature sweep, an RTA comparison, or a density series (a properly matched 10¹⁴ cm⁻² row would need a widened transport energy window) — each is one additional perturbo call.</p>
+</div>
 </div>
 
 <div class="footer">

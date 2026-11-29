@@ -26,6 +26,7 @@
     --peach-bg:  rgba(150,46,16,.08);
     --peach-border: rgba(150,46,16,.2);
     --mint-border: rgba(94,62,8,.2);
+    --code-bg:   rgba(26,23,20,.06);
     --jk: #1a4f8a;
     --js: #1a5c2e;
     --jn: #7a4800;
@@ -153,10 +154,9 @@
     border-radius: 0 var(--radius) var(--radius) 0;
     padding: 9px 12px;
     color: var(--lavender);
-    white-space: pre-wrap;
-    word-break: break-word;
     font-size: 12.5px;
   }
+  .thought-text + .thought-text { margin-top: 8px; }
 
   /* ── Tool calls / results ── */
   .tools-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -209,11 +209,61 @@
   .final-answer .section-label { color: var(--mint); font-size: 11px; margin-bottom: 10px; }
   .final-answer-text {
     color: var(--mint);
-    white-space: pre-wrap;
-    word-break: break-word;
     line-height: 1.75;
     font-size: 13px;
   }
+
+  /* ── Rendered markdown (thoughts, final answer) ── */
+  .md { overflow-wrap: break-word; }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md p, .md ul, .md ol, .md pre, .md blockquote, .md .table-wrap { margin: 0 0 .75em; }
+  .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 {
+    font-family: var(--sans);
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 1.2em 0 .5em;
+  }
+  .md h1 { font-size: 1.4em; }
+  .md h2 { font-size: 1.22em; padding-bottom: .25em; border-bottom: 1px solid var(--border); }
+  .md h3 { font-size: 1.1em; }
+  .md h4, .md h5, .md h6 { font-size: 1em; }
+  .md strong { font-weight: 600; }
+  .md ul, .md ol { padding-left: 1.6em; }
+  .md li + li { margin-top: .25em; }
+  .md li > p { margin-bottom: .35em; }
+  .md li > ul, .md li > ol { margin: .25em 0 0; }
+  .md code {
+    font-family: var(--mono);
+    font-size: .92em;
+    background: var(--code-bg);
+    padding: .08em .35em;
+    border-radius: 4px;
+  }
+  .md pre {
+    background: var(--code-bg);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .md pre code { background: none; padding: 0; font-size: 11.5px; }
+  .md blockquote {
+    border-left: 3px solid var(--border);
+    padding: 2px 0 2px 12px;
+    color: var(--dim);
+  }
+  .md hr { border: none; border-top: 1px solid var(--border); margin: 1.1em 0; }
+  .md a { color: var(--accent); }
+  .md .table-wrap { overflow-x: auto; }
+  .md table { border-collapse: collapse; font-size: .95em; line-height: 1.5; }
+  .md th, .md td {
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .md th { background: var(--code-bg); font-weight: 600; }
 
   /* ── Footer ── */
   .footer {
@@ -254,7 +304,8 @@
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">I&#x27;ll start by checking the magnetic ordering classification and Materials Project data for silicon.</div>
+  <div class="thought-text md"><p>I'll start by checking the magnetic ordering classification and Materials Project data for silicon.</p>
+</div>
 </div>
 
 <div>
@@ -375,9 +426,9 @@
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Silicon is non-magnetic (verdict NM, source &quot;chemistry&quot;: no d/f ion, MP moment 0.00 μB; the magnetic-order literature corpus returned no papers, so canted/helical/ferrimagnetic order could not be excluded by literature — though for a diamond-structure main-group element this is not a concern). MP gives mp-149, Fd-3m, gap 0.61 eV, so I&#x27;ll run a gapped unpolarised SCF at production tier (electron-phonon work requires it).
-
-I need a converged ground-state SCF with band_info to drive the Wannier and phonon stages.</div>
+  <div class="thought-text md"><p>Silicon is non-magnetic (verdict NM, source &quot;chemistry&quot;: no d/f ion, MP moment 0.00 μB; the magnetic-order literature corpus returned no papers, so canted/helical/ferrimagnetic order could not be excluded by literature — though for a diamond-structure main-group element this is not a concern). MP gives mp-149, Fd-3m, gap 0.61 eV, so I'll run a gapped unpolarised SCF at production tier (electron-phonon work requires it).</p>
+<p>I need a converged ground-state SCF with band_info to drive the Wannier and phonon stages.</p>
+</div>
 </div>
 
 <div>
@@ -749,9 +800,9 @@ I need a converged ground-state SCF with band_info to drive the Wannier and phon
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">SCF converged: PBE (verbatim `xc_functional`), ecutwfc 45.0 Ry (derived from the Si ONCVPSP qcut), k-grid 14×14×14 at production spacing 0.15 1/Å, indirect gap 0.609 eV (PBE underestimates the 1.17 eV experimental gap — a lower bound), relaxed a = 3.867 Å (primitive), cache_key `1c5c272749df7536`.
-
-Now the two independent branches. Reasoning for the Wannier stage: band_info gives nelec = 8, nbnd_scf = 12, num_atomic_wfc = 8, E_F = 6.011 eV (= VBM, fixed occupations), LUMO = 6.620 eV. The transport manifold for Si electrons is the sp³ bonding + antibonding set, i.e. **num_wann = 8** (4 valence + 4 lowest conduction bands, which contain the X-valley CBM). I set **nbnd = 16** (&gt; nbnd_scf = 12, giving 8 empty bands above the manifold for disentanglement headroom, ≥ num_atomic_wfc + 20%). **exclude_bands = null**: the lowest bands are the Si 3s valence states, part of the manifold, with no semicore. The parent is bulk, non-magnetic and gapped with the CBM inside the manifold, so I omit the window tops and let the tool select them by valley comparison against pw.x.</div>
+  <div class="thought-text md"><p>SCF converged: PBE (verbatim <code>xc_functional</code>), ecutwfc 45.0 Ry (derived from the Si ONCVPSP qcut), k-grid 14×14×14 at production spacing 0.15 1/Å, indirect gap 0.609 eV (PBE underestimates the 1.17 eV experimental gap — a lower bound), relaxed a = 3.867 Å (primitive), cache_key <code>1c5c272749df7536</code>.</p>
+<p>Now the two independent branches. Reasoning for the Wannier stage: band_info gives nelec = 8, nbnd_scf = 12, num_atomic_wfc = 8, E_F = 6.011 eV (= VBM, fixed occupations), LUMO = 6.620 eV. The transport manifold for Si electrons is the sp³ bonding + antibonding set, i.e. <strong>num_wann = 8</strong> (4 valence + 4 lowest conduction bands, which contain the X-valley CBM). I set <strong>nbnd = 16</strong> (&gt; nbnd_scf = 12, giving 8 empty bands above the manifold for disentanglement headroom, ≥ num_atomic_wfc + 20%). <strong>exclude_bands = null</strong>: the lowest bands are the Si 3s valence states, part of the manifold, with no semicore. The parent is bulk, non-magnetic and gapped with the CBM inside the manifold, so I omit the window tops and let the tool select them by valley comparison against pw.x.</p>
+</div>
 </div>
 
 <div>
@@ -1737,9 +1788,9 @@ Now the two independent branches. Reasoning for the Wannier stage: band_info giv
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Wannierization done: gauge_start = **projections** (`Si:s;p`, source &quot;rule:projectability shells&quot;, no SCDM fallback), 8 WFs, Ω_I = 18.79 Å², Ω_D = 0.196, Ω_OD = 6.72, Ω_total = 25.71 Å², both `dis_converged` and `wann_converged` true, centres on the two Si sites with spreads 1.82/3.68 Å² respecting all 48 symmetry operations — physically reasonable for an sp³ valence+conduction manifold. Tool-chosen windows: dis_win_max = 17.0 eV, dis_froz_max = 8.0 eV, picked by &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. `outer_window_slack = 0` (severity &quot;ok&quot; — exactly 8 bands at the worst k-point, k=91, so the window is as low as it can legally be, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), spacing 0.142 1/Å, no grid warning. valley_check: **conduction rms 0.968 meV, bands_factor 0.9905 ± 0.0021** (excellent for the electron valleys we need); a `valley_warning` fires for the *valence* edge (rms 1.68 meV, bands_factor 1.045 ± 0.005) — that bears on hole mobility, not on this electron calculation.
-
-Now the phonon branch on the same SCF.</div>
+  <div class="thought-text md"><p>Wannierization done: gauge_start = <strong>projections</strong> (<code>Si:s;p</code>, source &quot;rule:projectability shells&quot;, no SCDM fallback), 8 WFs, Ω_I = 18.79 Å², Ω_D = 0.196, Ω_OD = 6.72, Ω_total = 25.71 Å², both <code>dis_converged</code> and <code>wann_converged</code> true, centres on the two Si sites with spreads 1.82/3.68 Å² respecting all 48 symmetry operations — physically reasonable for an sp³ valence+conduction manifold. Tool-chosen windows: dis_win_max = 17.0 eV, dis_froz_max = 8.0 eV, picked by &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. <code>outer_window_slack = 0</code> (severity &quot;ok&quot; — exactly 8 bands at the worst k-point, k=91, so the window is as low as it can legally be, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), spacing 0.142 1/Å, no grid warning. valley_check: <strong>conduction rms 0.968 meV, bands_factor 0.9905 ± 0.0021</strong> (excellent for the electron valleys we need); a <code>valley_warning</code> fires for the <em>valence</em> edge (rms 1.68 meV, bands_factor 1.045 ± 0.005) — that bears on hole mobility, not on this electron calculation.</p>
+<p>Now the phonon branch on the same SCF.</p>
+</div>
 </div>
 
 <div>
@@ -2194,9 +2245,9 @@ Now the phonon branch on the same SCF.</div>
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Phonons done and the structure is **dynamically stable**: `has_imaginary_modes` false, no imaginary modes, min_freq = 66.4 cm⁻¹, Γ frequencies (TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz (the three near-zero entries are the acoustic modes), `asr_violation_cm1` = 3.99 with severity &quot;ok&quot; — small enough that re-imposing the sum rule in qe2pert/perturbo is a negligible correction. 20 irreducible q-points on a 7×7×7 grid; Born charges are exactly zero and ε∞ = 13.02 — as expected for elemental Si, so there is **no LO-TO splitting and no Fröhlich coupling**, and I will leave `polar_alpha` at its default (a polar correction is physically irrelevant here).
-
-Now the e-ph database, and in parallel the literature values I will compare against.</div>
+  <div class="thought-text md"><p>Phonons done and the structure is <strong>dynamically stable</strong>: <code>has_imaginary_modes</code> false, no imaginary modes, min_freq = 66.4 cm⁻¹, Γ frequencies (TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz (the three near-zero entries are the acoustic modes), <code>asr_violation_cm1</code> = 3.99 with severity &quot;ok&quot; — small enough that re-imposing the sum rule in qe2pert/perturbo is a negligible correction. 20 irreducible q-points on a 7×7×7 grid; Born charges are exactly zero and ε∞ = 13.02 — as expected for elemental Si, so there is <strong>no LO-TO splitting and no Fröhlich coupling</strong>, and I will leave <code>polar_alpha</code> at its default (a polar correction is physically irrelevant here).</p>
+<p>Now the e-ph database, and in parallel the literature values I will compare against.</p>
+</div>
 </div>
 
 <div>
@@ -2311,7 +2362,8 @@ Now the e-ph database, and in parallel the literature values I will compare agai
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Two Wannierizations of this SCF exist on disk (identical windows but different NSCF hashes), so I must name mine — `b5eef25a53cebc82`, the run I just performed. The literature search was productive: hit [chunk: 2301-02323v1::c0018] gives an ab-initio **phonon-limited (impurity-free) room-temperature electron mobility of silicon of 1381 cm²/Vs**, dropping to 1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ impurities; hit [chunk: 2302-08085v1::c0022] (EPW) states that up to 10¹⁶ cm⁻³ phonon scattering dominates and their phonon-only electron mobility agrees with high-purity experiments. The other three hits are off-topic for bulk phonon-limited transport: Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and MOSFET interface mobilities [chunk: 2502-21173v1::c0000].</div>
+  <div class="thought-text md"><p>Two Wannierizations of this SCF exist on disk (identical windows but different NSCF hashes), so I must name mine — <code>b5eef25a53cebc82</code>, the run I just performed. The literature search was productive: hit [chunk: 2301-02323v1::c0018] gives an ab-initio <strong>phonon-limited (impurity-free) room-temperature electron mobility of silicon of 1381 cm²/Vs</strong>, dropping to 1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ impurities; hit [chunk: 2302-08085v1::c0022] (EPW) states that up to 10¹⁶ cm⁻³ phonon scattering dominates and their phonon-only electron mobility agrees with high-purity experiments. The other three hits are off-topic for bulk phonon-limited transport: Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and MOSFET interface mobilities [chunk: 2502-21173v1::c0000].</p>
+</div>
 </div>
 
 <div>
@@ -2572,9 +2624,9 @@ Now the e-ph database, and in parallel the literature values I will compare agai
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">The e-ph database is built: `Si_epr.h5`, **7947.2 MB**, nk 14×14×14, num_wann 8, bands 1–16, ASR &quot;crystal&quot;, `polar_alpha` left at default (correct — Born charges are zero, so there is no long-range Fröhlich term to Ewald-split).
-
-Final step: ITA Boltzmann transport at the task conditions (300 K, 10¹⁶ cm⁻³ electrons, bulk → cm⁻³), plus two literature-matched reference rows.</div>
+  <div class="thought-text md"><p>The e-ph database is built: <code>Si_epr.h5</code>, <strong>7947.2 MB</strong>, nk 14×14×14, num_wann 8, bands 1–16, ASR &quot;crystal&quot;, <code>polar_alpha</code> left at default (correct — Born charges are zero, so there is no long-range Fröhlich term to Ewald-split).</p>
+<p>Final step: ITA Boltzmann transport at the task conditions (300 K, 10¹⁶ cm⁻³ electrons, bulk → cm⁻³), plus two literature-matched reference rows.</p>
+</div>
 </div>
 
 <div>
@@ -2645,7 +2697,8 @@ Final step: ITA Boltzmann transport at the task conditions (300 K, 10¹⁶ cm⁻
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">Another database from a previous session exists; I pass my own hash `6e935f48a20d7402` (bands 1–16, the Wannierization I ran).</div>
+  <div class="thought-text md"><p>Another database from a previous session exists; I pass my own hash <code>6e935f48a20d7402</code> (bands 1–16, the Wannierization I ran).</p>
+</div>
 </div>
 
 <div>
@@ -3851,95 +3904,193 @@ Final step: ITA Boltzmann transport at the task conditions (300 K, 10¹⁶ cm⁻
   <div class="step-body">
 <div class="thoughts">
   <div class="section-label">💭 Thoughts</div>
-  <div class="thought-text">## Result
-
-**Headline conditions — all from the task:** T = 300 K (source: task), electron carrier density 1×10¹⁶ cm⁻³ (source: task; perturbo back-solved 9.87×10¹⁵ cm⁻³ at μ = 6.413 eV, i.e. the density was interpreted correctly in **cm⁻³**, the bulk unit).
-
-**Phonon-limited electron mobility of bulk Si = 1371.2 cm²/V/s** (ITA, iterative Boltzmann, 4 iterations), with σ = 216.92 1/Ohm/m and S = −0.833 mV/K.
-Si is cubic (Fd-3m, #227), so the tensor is isotropic: μ_xx = 1371.20, mean over the three symmetry-equivalent axes = **1371.13 cm²/V/s**, no symmetry-inequivalent free axes (`mobility_free_axes_cm2_Vs` = null); `anisotropy_severity` &quot;ok&quot;, off-diagonal part 0.02 % of the mean diagonal.
-
-## The chain that produced it
-
-| Stage | What ran |
-|---|---|
-| Magnetism | **NM**, source &quot;chemistry&quot; (no d/f ion, MP moment 0.00 μB). The magnetic-order corpus returned **no papers** — the literature was silent, so canted/helical/ferrimagnetic order was not excluded by literature; for diamond-structure Si this is not a physical concern. MP entry **mp-149** (Fd-3m, gap 0.610 eV). |
-| SCF | **PBE** (verbatim `xc_functional`), ecutwfc **45.0 Ry** (&quot;derived from nc-sr-05_pbe_standard_upf qcut, hardest species Si, 41.0 Ry rounded up&quot;), k-grid **14×14×14** (&quot;rule:tier:production (0.15 1/A)&quot;), conv_thr 1e-10, fixed occupations, vc-relaxed to a = 3.867 Å. Gap **0.609 eV indirect** (semilocal → a lower bound on the 1.17 eV experimental gap). cache_key **1c5c272749df7536**. |
-| Wannier | nbnd 16 (&gt; nbnd_scf 12), num_wann **8** (sp³ bonding+antibonding, holding the six X valleys), no excluded bands. Gauge start **projections** `Si:s;p` (projectability shells, no SCDM fallback). Ω_I 18.79, Ω_D 0.196, Ω_OD 6.72, **Ω_total 25.71 Å²**, `dis_converged` and `wann_converged` both true, centres on the Si sites obeying all 48 symmetry ops. Tool-chosen windows dis_win_max 17.0 eV / dis_froz_max 8.0 eV, &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. `outer_window_slack = 0`, severity **ok** (8 bands at worst k-point k=91 — the window is at its legal floor, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), 0.142 1/Å, no grid warning. |
-| Phonons | 7×7×7 q-grid, 20 irreducible q, tr2_ph 1e-14. **Dynamically stable**: `has_imaginary_modes` false, min_freq 66.4 cm⁻¹, Γ(TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz. `asr_violation_cm1` = 3.99, severity &quot;ok&quot; — negligible once qe2pert re-imposes the &#x27;crystal&#x27; sum rule. Born charges exactly **0** and ε∞ = 13.02: no LO-TO splitting, no Fröhlich term, so `polar_alpha` was left at default (a deliberate choice, physically correct for an elemental crystal). |
-| e-ph database | `Si_epr.h5`, **7947.2 MB** (nk 14×14×14, num_wann 8, bands 1–16). |
-| Transport | ITA, boltz_kdim **[80,80,80]** (rule: 80 points along the longest reciprocal vector), 51 960 tetrahedra, 327 irreducible k-points, band window 5–8 / 6.315–6.827 eV. |
-
-**Qualifiers:** `valence_leakage_fraction` = 7.6×10⁻⁶ (negligible hole contamination — the window margin is 11.8 kT); `boltz_kdim_note` absent; `carrier_density_note` absent; non-spin-polarised parent, so no factor-of-two spin convention applies. Band-interpolation error bar: `wannier_valley` at the **conduction** edge, rms **0.968 meV**, bands_factor **0.9905 ± 0.0021**, status &quot;ok&quot;, no warning — i.e. ~1 % is the mobility uncertainty the Wannier band error implies, and the mobility is reported as computed, not rescaled. (The separate `valley_warning` from the Wannier run was for the *valence* edge, rms 1.68 meV — relevant only to holes.)
-
-## Comparison at matched conditions
-
-| Row | Conditions | Source | This work | Reference |
-|---|---|---|---|---|
-| 1 | 300 K, 1×10¹⁶ cm⁻³, e⁻ | task | **1371.2** | — |
-| 2 | 300 K, 1.77×10¹⁶ cm⁻³, e⁻ | lit [chunk: 2301-02323v1::c0018] | 1371.1 | 1381 (impurity-free); 1153 with impurities at 1.75×10¹⁶ cm⁻³ |
-| 3 | 300 K, 1×10¹⁶ cm⁻³, e⁻ | lit [chunk: 2302-08085v1::c0022] | 1371.2 | phonon scattering stated to dominate at this doping |
-
-- Against the ab-initio phonon-limited benchmark of **1381 cm²/Vs** at room temperature [chunk: 2301-02323v1::c0018], our 1371 cm²/Vs agrees to **0.7 %** — well inside the ~1 % band-interpolation error bar above. This is a genuine like-for-like comparison: both are impurity-free, phonon-limited, iterative-BTE numbers.
-- The same reference reports **1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ of ionized impurities** [chunk: 2301-02323v1::c0018]. Our row 2, computed at that same carrier density, still gives 1371 — the ~16 % gap is entirely the ionized-impurity channel, which this chain does not include. That is the main caveat for comparing with any *measured* value: a measurement contains impurity (and at high doping carrier-carrier) scattering, so **the phonon-limited number here is an upper bound** on any real sample.
-- The EPW paper independently confirms the regime assumption: &quot;Up to a dopant concentration of 10 16 cm -3 , phonon scattering dominates and the mobility is relatively insensitive to impurity scattering&quot; [chunk: 2302-08085v1::c0022] — so at the requested 10¹⁶ cm⁻³ the phonon-limited value is close to the physical one.
-- Three further hits were **off-topic** for bulk phonon-limited transport and are not evidence here: H-terminated Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and Si MOSFET interface mobilities [chunk: 2502-21173v1::c0000].
-
-## Sources of residual discrepancy
-
-1. **No ionized-impurity, carrier-carrier or isotope scattering** — the dominant omission versus experiment, worth ~200 cm²/Vs at 1.75×10¹⁶ cm⁻³ by the reference&#x27;s own numbers [chunk: 2301-02323v1::c0018].
-2. **No spin-orbit coupling.** The EPW reference includes SOC for the valence bands [chunk: 2302-08085v1::c0022]; for the Si conduction band SOC is tiny, so this mainly matters for holes.
-3. **No quadrupole corrections** to the e-ph matrix elements, which that reference applies [chunk: 2302-08085v1::c0022]. In a non-polar crystal there is no Fröhlich term, but quadrupole coupling to acoustic modes is the leading long-range piece and its omission biases the Wannier interpolation off the coarse 7×7×7 q-grid by a few percent.
-4. **PBE band structure**: the 0.609 eV gap underestimates experiment, but at non-degenerate doping the mobility depends on the conduction valley curvature and the deformation potentials, not the gap; the valley check (0.968 meV rms) shows the interpolated valleys are faithful to pw.x&#x27;s.
-5. **Coarse-grid interpolation**: 14×14×14 k / 7×7×7 q coarse grids interpolated onto an 80×80×80 transport grid. The grid cleared perturbo&#x27;s finiteness floor but no boltz_kdim convergence test was run.
-
-Other conditions are a cheap re-run from the existing `Si_epr.h5` — e.g. a temperature sweep, higher or lower densities, RTA for comparison (it will come out below ITA), or the hole mobility (note the hole-edge valley warning, rms 1.68 meV, bands_factor 1.045 ± 0.005, would be its error bar).</div>
+  <div class="thought-text md"><h2>Result</h2>
+<p><strong>Headline conditions — all from the task:</strong> T = 300 K (source: task), electron carrier density 1×10¹⁶ cm⁻³ (source: task; perturbo back-solved 9.87×10¹⁵ cm⁻³ at μ = 6.413 eV, i.e. the density was interpreted correctly in <strong>cm⁻³</strong>, the bulk unit).</p>
+<p><strong>Phonon-limited electron mobility of bulk Si = 1371.2 cm²/V/s</strong> (ITA, iterative Boltzmann, 4 iterations), with σ = 216.92 1/Ohm/m and S = −0.833 mV/K.<br />
+Si is cubic (Fd-3m, #227), so the tensor is isotropic: μ_xx = 1371.20, mean over the three symmetry-equivalent axes = <strong>1371.13 cm²/V/s</strong>, no symmetry-inequivalent free axes (<code>mobility_free_axes_cm2_Vs</code> = null); <code>anisotropy_severity</code> &quot;ok&quot;, off-diagonal part 0.02 % of the mean diagonal.</p>
+<h2>The chain that produced it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What ran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnetism</td>
+<td><strong>NM</strong>, source &quot;chemistry&quot; (no d/f ion, MP moment 0.00 μB). The magnetic-order corpus returned <strong>no papers</strong> — the literature was silent, so canted/helical/ferrimagnetic order was not excluded by literature; for diamond-structure Si this is not a physical concern. MP entry <strong>mp-149</strong> (Fd-3m, gap 0.610 eV).</td>
+</tr>
+<tr>
+<td>SCF</td>
+<td><strong>PBE</strong> (verbatim <code>xc_functional</code>), ecutwfc <strong>45.0 Ry</strong> (&quot;derived from nc-sr-05_pbe_standard_upf qcut, hardest species Si, 41.0 Ry rounded up&quot;), k-grid <strong>14×14×14</strong> (&quot;rule:tier:production (0.15 1/A)&quot;), conv_thr 1e-10, fixed occupations, vc-relaxed to a = 3.867 Å. Gap <strong>0.609 eV indirect</strong> (semilocal → a lower bound on the 1.17 eV experimental gap). cache_key <strong>1c5c272749df7536</strong>.</td>
+</tr>
+<tr>
+<td>Wannier</td>
+<td>nbnd 16 (&gt; nbnd_scf 12), num_wann <strong>8</strong> (sp³ bonding+antibonding, holding the six X valleys), no excluded bands. Gauge start <strong>projections</strong> <code>Si:s;p</code> (projectability shells, no SCDM fallback). Ω_I 18.79, Ω_D 0.196, Ω_OD 6.72, <strong>Ω_total 25.71 Å²</strong>, <code>dis_converged</code> and <code>wann_converged</code> both true, centres on the Si sites obeying all 48 symmetry ops. Tool-chosen windows dis_win_max 17.0 eV / dis_froz_max 8.0 eV, &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. <code>outer_window_slack = 0</code>, severity <strong>ok</strong> (8 bands at worst k-point k=91 — the window is at its legal floor, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), 0.142 1/Å, no grid warning.</td>
+</tr>
+<tr>
+<td>Phonons</td>
+<td>7×7×7 q-grid, 20 irreducible q, tr2_ph 1e-14. <strong>Dynamically stable</strong>: <code>has_imaginary_modes</code> false, min_freq 66.4 cm⁻¹, Γ(TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz. <code>asr_violation_cm1</code> = 3.99, severity &quot;ok&quot; — negligible once qe2pert re-imposes the 'crystal' sum rule. Born charges exactly <strong>0</strong> and ε∞ = 13.02: no LO-TO splitting, no Fröhlich term, so <code>polar_alpha</code> was left at default (a deliberate choice, physically correct for an elemental crystal).</td>
+</tr>
+<tr>
+<td>e-ph database</td>
+<td><code>Si_epr.h5</code>, <strong>7947.2 MB</strong> (nk 14×14×14, num_wann 8, bands 1–16).</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>ITA, boltz_kdim <strong>[80,80,80]</strong> (rule: 80 points along the longest reciprocal vector), 51 960 tetrahedra, 327 irreducible k-points, band window 5–8 / 6.315–6.827 eV.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qualifiers:</strong> <code>valence_leakage_fraction</code> = 7.6×10⁻⁶ (negligible hole contamination — the window margin is 11.8 kT); <code>boltz_kdim_note</code> absent; <code>carrier_density_note</code> absent; non-spin-polarised parent, so no factor-of-two spin convention applies. Band-interpolation error bar: <code>wannier_valley</code> at the <strong>conduction</strong> edge, rms <strong>0.968 meV</strong>, bands_factor <strong>0.9905 ± 0.0021</strong>, status &quot;ok&quot;, no warning — i.e. ~1 % is the mobility uncertainty the Wannier band error implies, and the mobility is reported as computed, not rescaled. (The separate <code>valley_warning</code> from the Wannier run was for the <em>valence</em> edge, rms 1.68 meV — relevant only to holes.)</p>
+<h2>Comparison at matched conditions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Conditions</th>
+<th>Source</th>
+<th>This work</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>300 K, 1×10¹⁶ cm⁻³, e⁻</td>
+<td>task</td>
+<td><strong>1371.2</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td>300 K, 1.77×10¹⁶ cm⁻³, e⁻</td>
+<td>lit [chunk: 2301-02323v1::c0018]</td>
+<td>1371.1</td>
+<td>1381 (impurity-free); 1153 with impurities at 1.75×10¹⁶ cm⁻³</td>
+</tr>
+<tr>
+<td>3</td>
+<td>300 K, 1×10¹⁶ cm⁻³, e⁻</td>
+<td>lit [chunk: 2302-08085v1::c0022]</td>
+<td>1371.2</td>
+<td>phonon scattering stated to dominate at this doping</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Against the ab-initio phonon-limited benchmark of <strong>1381 cm²/Vs</strong> at room temperature [chunk: 2301-02323v1::c0018], our 1371 cm²/Vs agrees to <strong>0.7 %</strong> — well inside the ~1 % band-interpolation error bar above. This is a genuine like-for-like comparison: both are impurity-free, phonon-limited, iterative-BTE numbers.</li>
+<li>The same reference reports <strong>1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ of ionized impurities</strong> [chunk: 2301-02323v1::c0018]. Our row 2, computed at that same carrier density, still gives 1371 — the ~16 % gap is entirely the ionized-impurity channel, which this chain does not include. That is the main caveat for comparing with any <em>measured</em> value: a measurement contains impurity (and at high doping carrier-carrier) scattering, so <strong>the phonon-limited number here is an upper bound</strong> on any real sample.</li>
+<li>The EPW paper independently confirms the regime assumption: &quot;Up to a dopant concentration of 10 16 cm -3 , phonon scattering dominates and the mobility is relatively insensitive to impurity scattering&quot; [chunk: 2302-08085v1::c0022] — so at the requested 10¹⁶ cm⁻³ the phonon-limited value is close to the physical one.</li>
+<li>Three further hits were <strong>off-topic</strong> for bulk phonon-limited transport and are not evidence here: H-terminated Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and Si MOSFET interface mobilities [chunk: 2502-21173v1::c0000].</li>
+</ul>
+<h2>Sources of residual discrepancy</h2>
+<ol>
+<li><strong>No ionized-impurity, carrier-carrier or isotope scattering</strong> — the dominant omission versus experiment, worth ~200 cm²/Vs at 1.75×10¹⁶ cm⁻³ by the reference's own numbers [chunk: 2301-02323v1::c0018].</li>
+<li><strong>No spin-orbit coupling.</strong> The EPW reference includes SOC for the valence bands [chunk: 2302-08085v1::c0022]; for the Si conduction band SOC is tiny, so this mainly matters for holes.</li>
+<li><strong>No quadrupole corrections</strong> to the e-ph matrix elements, which that reference applies [chunk: 2302-08085v1::c0022]. In a non-polar crystal there is no Fröhlich term, but quadrupole coupling to acoustic modes is the leading long-range piece and its omission biases the Wannier interpolation off the coarse 7×7×7 q-grid by a few percent.</li>
+<li><strong>PBE band structure</strong>: the 0.609 eV gap underestimates experiment, but at non-degenerate doping the mobility depends on the conduction valley curvature and the deformation potentials, not the gap; the valley check (0.968 meV rms) shows the interpolated valleys are faithful to pw.x's.</li>
+<li><strong>Coarse-grid interpolation</strong>: 14×14×14 k / 7×7×7 q coarse grids interpolated onto an 80×80×80 transport grid. The grid cleared perturbo's finiteness floor but no boltz_kdim convergence test was run.</li>
+</ol>
+<p>Other conditions are a cheap re-run from the existing <code>Si_epr.h5</code> — e.g. a temperature sweep, higher or lower densities, RTA for comparison (it will come out below ITA), or the hole mobility (note the hole-edge valley warning, rms 1.68 meV, bands_factor 1.045 ± 0.005, would be its error bar).</p>
+</div>
 </div></div>
 </div>
 
 <div class="final-answer">
   <div class="section-label">✅ Final Answer &nbsp;<span style="font-weight:400;color:var(--dim)">(end_turn)</span></div>
-  <div class="final-answer-text">## Result
-
-**Headline conditions — all from the task:** T = 300 K (source: task), electron carrier density 1×10¹⁶ cm⁻³ (source: task; perturbo back-solved 9.87×10¹⁵ cm⁻³ at μ = 6.413 eV, i.e. the density was interpreted correctly in **cm⁻³**, the bulk unit).
-
-**Phonon-limited electron mobility of bulk Si = 1371.2 cm²/V/s** (ITA, iterative Boltzmann, 4 iterations), with σ = 216.92 1/Ohm/m and S = −0.833 mV/K.
-Si is cubic (Fd-3m, #227), so the tensor is isotropic: μ_xx = 1371.20, mean over the three symmetry-equivalent axes = **1371.13 cm²/V/s**, no symmetry-inequivalent free axes (`mobility_free_axes_cm2_Vs` = null); `anisotropy_severity` &quot;ok&quot;, off-diagonal part 0.02 % of the mean diagonal.
-
-## The chain that produced it
-
-| Stage | What ran |
-|---|---|
-| Magnetism | **NM**, source &quot;chemistry&quot; (no d/f ion, MP moment 0.00 μB). The magnetic-order corpus returned **no papers** — the literature was silent, so canted/helical/ferrimagnetic order was not excluded by literature; for diamond-structure Si this is not a physical concern. MP entry **mp-149** (Fd-3m, gap 0.610 eV). |
-| SCF | **PBE** (verbatim `xc_functional`), ecutwfc **45.0 Ry** (&quot;derived from nc-sr-05_pbe_standard_upf qcut, hardest species Si, 41.0 Ry rounded up&quot;), k-grid **14×14×14** (&quot;rule:tier:production (0.15 1/A)&quot;), conv_thr 1e-10, fixed occupations, vc-relaxed to a = 3.867 Å. Gap **0.609 eV indirect** (semilocal → a lower bound on the 1.17 eV experimental gap). cache_key **1c5c272749df7536**. |
-| Wannier | nbnd 16 (&gt; nbnd_scf 12), num_wann **8** (sp³ bonding+antibonding, holding the six X valleys), no excluded bands. Gauge start **projections** `Si:s;p` (projectability shells, no SCDM fallback). Ω_I 18.79, Ω_D 0.196, Ω_OD 6.72, **Ω_total 25.71 Å²**, `dis_converged` and `wann_converged` both true, centres on the Si sites obeying all 48 symmetry ops. Tool-chosen windows dis_win_max 17.0 eV / dis_froz_max 8.0 eV, &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. `outer_window_slack = 0`, severity **ok** (8 bands at worst k-point k=91 — the window is at its legal floor, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), 0.142 1/Å, no grid warning. |
-| Phonons | 7×7×7 q-grid, 20 irreducible q, tr2_ph 1e-14. **Dynamically stable**: `has_imaginary_modes` false, min_freq 66.4 cm⁻¹, Γ(TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz. `asr_violation_cm1` = 3.99, severity &quot;ok&quot; — negligible once qe2pert re-imposes the &#x27;crystal&#x27; sum rule. Born charges exactly **0** and ε∞ = 13.02: no LO-TO splitting, no Fröhlich term, so `polar_alpha` was left at default (a deliberate choice, physically correct for an elemental crystal). |
-| e-ph database | `Si_epr.h5`, **7947.2 MB** (nk 14×14×14, num_wann 8, bands 1–16). |
-| Transport | ITA, boltz_kdim **[80,80,80]** (rule: 80 points along the longest reciprocal vector), 51 960 tetrahedra, 327 irreducible k-points, band window 5–8 / 6.315–6.827 eV. |
-
-**Qualifiers:** `valence_leakage_fraction` = 7.6×10⁻⁶ (negligible hole contamination — the window margin is 11.8 kT); `boltz_kdim_note` absent; `carrier_density_note` absent; non-spin-polarised parent, so no factor-of-two spin convention applies. Band-interpolation error bar: `wannier_valley` at the **conduction** edge, rms **0.968 meV**, bands_factor **0.9905 ± 0.0021**, status &quot;ok&quot;, no warning — i.e. ~1 % is the mobility uncertainty the Wannier band error implies, and the mobility is reported as computed, not rescaled. (The separate `valley_warning` from the Wannier run was for the *valence* edge, rms 1.68 meV — relevant only to holes.)
-
-## Comparison at matched conditions
-
-| Row | Conditions | Source | This work | Reference |
-|---|---|---|---|---|
-| 1 | 300 K, 1×10¹⁶ cm⁻³, e⁻ | task | **1371.2** | — |
-| 2 | 300 K, 1.77×10¹⁶ cm⁻³, e⁻ | lit [chunk: 2301-02323v1::c0018] | 1371.1 | 1381 (impurity-free); 1153 with impurities at 1.75×10¹⁶ cm⁻³ |
-| 3 | 300 K, 1×10¹⁶ cm⁻³, e⁻ | lit [chunk: 2302-08085v1::c0022] | 1371.2 | phonon scattering stated to dominate at this doping |
-
-- Against the ab-initio phonon-limited benchmark of **1381 cm²/Vs** at room temperature [chunk: 2301-02323v1::c0018], our 1371 cm²/Vs agrees to **0.7 %** — well inside the ~1 % band-interpolation error bar above. This is a genuine like-for-like comparison: both are impurity-free, phonon-limited, iterative-BTE numbers.
-- The same reference reports **1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ of ionized impurities** [chunk: 2301-02323v1::c0018]. Our row 2, computed at that same carrier density, still gives 1371 — the ~16 % gap is entirely the ionized-impurity channel, which this chain does not include. That is the main caveat for comparing with any *measured* value: a measurement contains impurity (and at high doping carrier-carrier) scattering, so **the phonon-limited number here is an upper bound** on any real sample.
-- The EPW paper independently confirms the regime assumption: &quot;Up to a dopant concentration of 10 16 cm -3 , phonon scattering dominates and the mobility is relatively insensitive to impurity scattering&quot; [chunk: 2302-08085v1::c0022] — so at the requested 10¹⁶ cm⁻³ the phonon-limited value is close to the physical one.
-- Three further hits were **off-topic** for bulk phonon-limited transport and are not evidence here: H-terminated Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and Si MOSFET interface mobilities [chunk: 2502-21173v1::c0000].
-
-## Sources of residual discrepancy
-
-1. **No ionized-impurity, carrier-carrier or isotope scattering** — the dominant omission versus experiment, worth ~200 cm²/Vs at 1.75×10¹⁶ cm⁻³ by the reference&#x27;s own numbers [chunk: 2301-02323v1::c0018].
-2. **No spin-orbit coupling.** The EPW reference includes SOC for the valence bands [chunk: 2302-08085v1::c0022]; for the Si conduction band SOC is tiny, so this mainly matters for holes.
-3. **No quadrupole corrections** to the e-ph matrix elements, which that reference applies [chunk: 2302-08085v1::c0022]. In a non-polar crystal there is no Fröhlich term, but quadrupole coupling to acoustic modes is the leading long-range piece and its omission biases the Wannier interpolation off the coarse 7×7×7 q-grid by a few percent.
-4. **PBE band structure**: the 0.609 eV gap underestimates experiment, but at non-degenerate doping the mobility depends on the conduction valley curvature and the deformation potentials, not the gap; the valley check (0.968 meV rms) shows the interpolated valleys are faithful to pw.x&#x27;s.
-5. **Coarse-grid interpolation**: 14×14×14 k / 7×7×7 q coarse grids interpolated onto an 80×80×80 transport grid. The grid cleared perturbo&#x27;s finiteness floor but no boltz_kdim convergence test was run.
-
-Other conditions are a cheap re-run from the existing `Si_epr.h5` — e.g. a temperature sweep, higher or lower densities, RTA for comparison (it will come out below ITA), or the hole mobility (note the hole-edge valley warning, rms 1.68 meV, bands_factor 1.045 ± 0.005, would be its error bar).</div>
+  <div class="final-answer-text md"><h2>Result</h2>
+<p><strong>Headline conditions — all from the task:</strong> T = 300 K (source: task), electron carrier density 1×10¹⁶ cm⁻³ (source: task; perturbo back-solved 9.87×10¹⁵ cm⁻³ at μ = 6.413 eV, i.e. the density was interpreted correctly in <strong>cm⁻³</strong>, the bulk unit).</p>
+<p><strong>Phonon-limited electron mobility of bulk Si = 1371.2 cm²/V/s</strong> (ITA, iterative Boltzmann, 4 iterations), with σ = 216.92 1/Ohm/m and S = −0.833 mV/K.<br />
+Si is cubic (Fd-3m, #227), so the tensor is isotropic: μ_xx = 1371.20, mean over the three symmetry-equivalent axes = <strong>1371.13 cm²/V/s</strong>, no symmetry-inequivalent free axes (<code>mobility_free_axes_cm2_Vs</code> = null); <code>anisotropy_severity</code> &quot;ok&quot;, off-diagonal part 0.02 % of the mean diagonal.</p>
+<h2>The chain that produced it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What ran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnetism</td>
+<td><strong>NM</strong>, source &quot;chemistry&quot; (no d/f ion, MP moment 0.00 μB). The magnetic-order corpus returned <strong>no papers</strong> — the literature was silent, so canted/helical/ferrimagnetic order was not excluded by literature; for diamond-structure Si this is not a physical concern. MP entry <strong>mp-149</strong> (Fd-3m, gap 0.610 eV).</td>
+</tr>
+<tr>
+<td>SCF</td>
+<td><strong>PBE</strong> (verbatim <code>xc_functional</code>), ecutwfc <strong>45.0 Ry</strong> (&quot;derived from nc-sr-05_pbe_standard_upf qcut, hardest species Si, 41.0 Ry rounded up&quot;), k-grid <strong>14×14×14</strong> (&quot;rule:tier:production (0.15 1/A)&quot;), conv_thr 1e-10, fixed occupations, vc-relaxed to a = 3.867 Å. Gap <strong>0.609 eV indirect</strong> (semilocal → a lower bound on the 1.17 eV experimental gap). cache_key <strong>1c5c272749df7536</strong>.</td>
+</tr>
+<tr>
+<td>Wannier</td>
+<td>nbnd 16 (&gt; nbnd_scf 12), num_wann <strong>8</strong> (sp³ bonding+antibonding, holding the six X valleys), no excluded bands. Gauge start <strong>projections</strong> <code>Si:s;p</code> (projectability shells, no SCDM fallback). Ω_I 18.79, Ω_D 0.196, Ω_OD 6.72, <strong>Ω_total 25.71 Å²</strong>, <code>dis_converged</code> and <code>wann_converged</code> both true, centres on the Si sites obeying all 48 symmetry ops. Tool-chosen windows dis_win_max 17.0 eV / dis_froz_max 8.0 eV, &quot;lowest conduction-valley rms among the candidates with a good gauge&quot;. <code>outer_window_slack = 0</code>, severity <strong>ok</strong> (8 bands at worst k-point k=91 — the window is at its legal floor, not too high). NSCF grid 14×14×14 (= SCF grid, gapped parent), 0.142 1/Å, no grid warning.</td>
+</tr>
+<tr>
+<td>Phonons</td>
+<td>7×7×7 q-grid, 20 irreducible q, tr2_ph 1e-14. <strong>Dynamically stable</strong>: <code>has_imaginary_modes</code> false, min_freq 66.4 cm⁻¹, Γ(TO) = [−0.12, −0.12, −0.12, 15.088, 15.088, 15.088] THz. <code>asr_violation_cm1</code> = 3.99, severity &quot;ok&quot; — negligible once qe2pert re-imposes the 'crystal' sum rule. Born charges exactly <strong>0</strong> and ε∞ = 13.02: no LO-TO splitting, no Fröhlich term, so <code>polar_alpha</code> was left at default (a deliberate choice, physically correct for an elemental crystal).</td>
+</tr>
+<tr>
+<td>e-ph database</td>
+<td><code>Si_epr.h5</code>, <strong>7947.2 MB</strong> (nk 14×14×14, num_wann 8, bands 1–16).</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>ITA, boltz_kdim <strong>[80,80,80]</strong> (rule: 80 points along the longest reciprocal vector), 51 960 tetrahedra, 327 irreducible k-points, band window 5–8 / 6.315–6.827 eV.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qualifiers:</strong> <code>valence_leakage_fraction</code> = 7.6×10⁻⁶ (negligible hole contamination — the window margin is 11.8 kT); <code>boltz_kdim_note</code> absent; <code>carrier_density_note</code> absent; non-spin-polarised parent, so no factor-of-two spin convention applies. Band-interpolation error bar: <code>wannier_valley</code> at the <strong>conduction</strong> edge, rms <strong>0.968 meV</strong>, bands_factor <strong>0.9905 ± 0.0021</strong>, status &quot;ok&quot;, no warning — i.e. ~1 % is the mobility uncertainty the Wannier band error implies, and the mobility is reported as computed, not rescaled. (The separate <code>valley_warning</code> from the Wannier run was for the <em>valence</em> edge, rms 1.68 meV — relevant only to holes.)</p>
+<h2>Comparison at matched conditions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Conditions</th>
+<th>Source</th>
+<th>This work</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>300 K, 1×10¹⁶ cm⁻³, e⁻</td>
+<td>task</td>
+<td><strong>1371.2</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td>300 K, 1.77×10¹⁶ cm⁻³, e⁻</td>
+<td>lit [chunk: 2301-02323v1::c0018]</td>
+<td>1371.1</td>
+<td>1381 (impurity-free); 1153 with impurities at 1.75×10¹⁶ cm⁻³</td>
+</tr>
+<tr>
+<td>3</td>
+<td>300 K, 1×10¹⁶ cm⁻³, e⁻</td>
+<td>lit [chunk: 2302-08085v1::c0022]</td>
+<td>1371.2</td>
+<td>phonon scattering stated to dominate at this doping</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Against the ab-initio phonon-limited benchmark of <strong>1381 cm²/Vs</strong> at room temperature [chunk: 2301-02323v1::c0018], our 1371 cm²/Vs agrees to <strong>0.7 %</strong> — well inside the ~1 % band-interpolation error bar above. This is a genuine like-for-like comparison: both are impurity-free, phonon-limited, iterative-BTE numbers.</li>
+<li>The same reference reports <strong>1153 cm²/Vs at 1.75×10¹⁶ cm⁻³ of ionized impurities</strong> [chunk: 2301-02323v1::c0018]. Our row 2, computed at that same carrier density, still gives 1371 — the ~16 % gap is entirely the ionized-impurity channel, which this chain does not include. That is the main caveat for comparing with any <em>measured</em> value: a measurement contains impurity (and at high doping carrier-carrier) scattering, so <strong>the phonon-limited number here is an upper bound</strong> on any real sample.</li>
+<li>The EPW paper independently confirms the regime assumption: &quot;Up to a dopant concentration of 10 16 cm -3 , phonon scattering dominates and the mobility is relatively insensitive to impurity scattering&quot; [chunk: 2302-08085v1::c0022] — so at the requested 10¹⁶ cm⁻³ the phonon-limited value is close to the physical one.</li>
+<li>Three further hits were <strong>off-topic</strong> for bulk phonon-limited transport and are not evidence here: H-terminated Si(111) surface devices at 300 mK [chunk: 1509-03849v1::c0019], silicon nanowires [chunk: 0806-4347v1::c0000], and Si MOSFET interface mobilities [chunk: 2502-21173v1::c0000].</li>
+</ul>
+<h2>Sources of residual discrepancy</h2>
+<ol>
+<li><strong>No ionized-impurity, carrier-carrier or isotope scattering</strong> — the dominant omission versus experiment, worth ~200 cm²/Vs at 1.75×10¹⁶ cm⁻³ by the reference's own numbers [chunk: 2301-02323v1::c0018].</li>
+<li><strong>No spin-orbit coupling.</strong> The EPW reference includes SOC for the valence bands [chunk: 2302-08085v1::c0022]; for the Si conduction band SOC is tiny, so this mainly matters for holes.</li>
+<li><strong>No quadrupole corrections</strong> to the e-ph matrix elements, which that reference applies [chunk: 2302-08085v1::c0022]. In a non-polar crystal there is no Fröhlich term, but quadrupole coupling to acoustic modes is the leading long-range piece and its omission biases the Wannier interpolation off the coarse 7×7×7 q-grid by a few percent.</li>
+<li><strong>PBE band structure</strong>: the 0.609 eV gap underestimates experiment, but at non-degenerate doping the mobility depends on the conduction valley curvature and the deformation potentials, not the gap; the valley check (0.968 meV rms) shows the interpolated valleys are faithful to pw.x's.</li>
+<li><strong>Coarse-grid interpolation</strong>: 14×14×14 k / 7×7×7 q coarse grids interpolated onto an 80×80×80 transport grid. The grid cleared perturbo's finiteness floor but no boltz_kdim convergence test was run.</li>
+</ol>
+<p>Other conditions are a cheap re-run from the existing <code>Si_epr.h5</code> — e.g. a temperature sweep, higher or lower densities, RTA for comparison (it will come out below ITA), or the hole mobility (note the hole-edge valley warning, rms 1.68 meV, bands_factor 1.045 ± 0.005, would be its error bar).</p>
+</div>
 </div>
 
 <div class="footer">
