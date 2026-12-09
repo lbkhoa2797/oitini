@@ -41,6 +41,17 @@ The project has two main components designed to work together:
 
 The repo is co-authored by: Anthropic Claude.
 
+## See it work
+
+Four complete runs, rendered from real execution traces:
+
+| Task | What the agent did | Output |
+|---|---|---|
+| **CrX₃ Curie-temperature trends** | Retrieved from the arXiv corpus, reasoned over the halide series, produced a cited comparison | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/CrX3_Tc_trends.html) |
+| **Silicon electron mobility** (300 K, 10¹⁶ cm⁻³) | SCF (`pw.x`) &rarr; NSCF &rarr; Wannier90 &rarr; DFPT (`ph.x`) &rarr; `qe2pert.x` &rarr; `perturbo.x`: 1371 cm²/V/s (ITA), compared at matched conditions with a cited ab initio 1381 cm²/V/s | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/Si.html) |
+| **Aluminium resistivity** (300 K) | The same chain on the metal path (μ fixed at the DFT Fermi level): 2.46 μΩ·cm, compared with a cited EPW 2.73 μΩ·cm and a study of thermal-expansion effects | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/Al.html) |
+| **Graphene electron mobility** (monolayer, 300 K, 10¹² cm⁻²) | The same chain on the semimetal path (electron band only): 2.04 × 10⁵ cm²/V/s (ITA), compared with a cited ab initio intrinsic 1.67 × 10⁵ cm²/V/s | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/graphene.html) |
+
 ## Architecture
  
 ```
@@ -162,16 +173,6 @@ Simulation and retrieval tools are additionally exposed through an MCP server. (
 
 
 ---
-## See it work
-
-Four complete runs, rendered from real execution traces:
-
-| Task | What the agent did | Output |
-|---|---|---|
-| **CrX₃ Curie-temperature trends** | Retrieved from the arXiv corpus, reasoned over the halide series, produced a cited comparison | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/CrX3_Tc_trends.html) |
-| **Silicon electron mobility** (300 K, 10¹⁶ cm⁻³) | SCF (`pw.x`) &rarr; NSCF &rarr; Wannier90 &rarr; DFPT (`ph.x`) &rarr; `qe2pert.x` &rarr; `perturbo.x`: 1371 cm²/V/s (ITA), compared at matched conditions with a cited ab initio 1381 cm²/V/s | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/Si.html) |
-| **Aluminium resistivity** (300 K) | The same chain on the metal path (μ fixed at the DFT Fermi level): 2.46 μΩ·cm, compared with a cited EPW 2.73 μΩ·cm and a study of thermal-expansion effects | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/Al.html) |
-| **Graphene electron mobility** (monolayer, 300 K, 10¹² cm⁻²) | The same chain on the semimetal path (electron band only): 2.04 × 10⁵ cm²/V/s (ITA), compared with a cited ab initio intrinsic 1.67 × 10⁵ cm²/V/s | [View trace &rarr;](https://lbkhoa2797.github.io/oitini/graphene.html) |
 
 ## Quickstart
 
